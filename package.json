@@ -43,7 +43,7 @@
       "enableNodeCliInspectArguments": false,
       "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true,
-      "grantFileProtocolExtraPrivileges": false,
+      "grantFileProtocolExtraPrivileges": true,
       "resetAdHocDarwinSignature": true
     },
     "publish": {
