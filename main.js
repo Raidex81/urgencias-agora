@@ -98,14 +98,19 @@ ipcMain.handle("ua-open", (event, url) => {
 ipcMain.handle("ua-version", () => app.getVersion());
 
 // ---- Updates from GitHub releases: you see the new version and choose when to install ------
-autoUpdater.autoDownload = false;
-autoUpdater.autoInstallOnAppQuit = false;
+// Like Riftgate and Yliop: on Windows the update downloads in the background and installs itself,
+// silently, when the app closes (or straight away with "Restart now"). A Mac build isn't signed, so
+// macOS won't let it replace itself: there the banner links to the download.
+const MANUAL = process.platform === "darwin";
+autoUpdater.autoDownload = !MANUAL;
+autoUpdater.autoInstallOnAppQuit = !MANUAL;
 const tell = (channel, payload) => { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); };
-// a Mac build isn't signed, so macOS won't let it replace itself: there the banner links to the download
-autoUpdater.on("update-available", (info) => tell("ua-update-available", { version: info.version, manual: process.platform === "darwin" }));
+let ready = null;
+autoUpdater.on("update-available", (info) => { if (MANUAL) tell("ua-update-available", { version: info.version, manual: true }); });
 autoUpdater.on("download-progress", (p) => tell("ua-update-progress", Math.round(p.percent)));
-autoUpdater.on("update-downloaded", () => tell("ua-update-ready"));
-autoUpdater.on("error", (err) => { console.error("[updater]", err.message || err); tell("ua-update-error"); });
+autoUpdater.on("update-downloaded", (info) => { ready = info.version; tell("ua-update-ready", { version: info.version }); });
+autoUpdater.on("error", (err) => { console.error("[updater]", err.message || err); });
+ipcMain.handle("ua-update-ready-get", () => ready);
 ipcMain.handle("ua-update-download", () => autoUpdater.downloadUpdate().then(() => true).catch(() => false));
 ipcMain.handle("ua-update-install", () => { autoUpdater.quitAndInstall(true, true); return true; });
 ipcMain.handle("ua-update-page", () => shell.openExternal("https://github.com/Raidex81/urgencias-agora/releases/latest"));

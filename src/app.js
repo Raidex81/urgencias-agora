@@ -101,19 +101,18 @@
             h("p", null, "Esta aplicação não substitui aconselhamento médico. Em caso de emergência, ligue 112.", version ? ` · Urgências Agora ${version}` : ""));
     }
 
-    // ---- Updates: you choose when ----
+    // ---- Updates: they install by themselves when the app closes (Mac: a link to the download) ----
     function updates() {
         const bar = $("#update");
         const show = (...kids) => { bar.textContent = ""; bar.append(...kids); bar.hidden = false; };
-        api.on("ua-update-available", ({ version, manual }) => show(h("span.grow", null, `Já saiu a versão ${version} do Urgências Agora.`),
-            manual ? h("button.btn.primary", { type: "button", onclick: () => api.invoke("ua-update-page") }, "Descarregar")
-                : h("button.btn.primary", { type: "button", onclick: () => { show(h("span.grow", null, "A descarregar a atualização… 0%")); api.invoke("ua-update-download"); } }, "Atualizar"),
+        api.on("ua-update-available", ({ version }) => show(h("span.grow", null, `Já saiu a versão ${version} do Urgências Agora.`),
+            h("button.btn.primary", { type: "button", onclick: () => api.invoke("ua-update-page") }, "Descarregar"),
             h("button.btn", { type: "button", onclick: () => { bar.hidden = true; } }, "Mais tarde")));
-        api.on("ua-update-progress", (n) => { const s = bar.querySelector(".grow"); if (s) s.textContent = `A descarregar a atualização… ${n}%`; });
-        api.on("ua-update-ready", () => show(h("span.grow", null, "A atualização está pronta. A aplicação reinicia para a instalar."),
-            h("button.btn.primary", { type: "button", onclick: () => api.invoke("ua-update-install") }, "Reiniciar e atualizar"),
-            h("button.btn", { type: "button", onclick: () => { bar.hidden = true; } }, "Mais tarde")));
-        api.on("ua-update-error", () => { if (!bar.hidden) show(h("span.grow", null, "Não foi possível descarregar a atualização. Vai ser proposta outra vez mais tarde.")); });
+        const ready = (v) => show(h("span.grow", null, `A versão ${v || "nova"} está pronta. Instala-se sozinha quando fechar a aplicação.`),
+            h("button.btn.primary", { type: "button", onclick: () => api.invoke("ua-update-install") }, "Reiniciar agora"),
+            h("button.btn", { type: "button", onclick: () => { bar.hidden = true; } }, "Fechar"));
+        api.on("ua-update-ready", (p) => ready(p && p.version));
+        api.invoke("ua-update-ready-get").then((v) => { if (v) ready(v); }).catch(() => {});
     }
 
     (async function start() {

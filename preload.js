@@ -2,7 +2,7 @@
 "use strict";
 const { contextBridge, ipcRenderer } = require("electron");
 
-const INVOKE = new Set(["ua-data", "ua-prefs-get", "ua-prefs-set", "ua-official", "ua-open", "ua-version", "ua-update-download", "ua-update-install", "ua-update-page"]);
+const INVOKE = new Set(["ua-data", "ua-prefs-get", "ua-prefs-set", "ua-official", "ua-open", "ua-version", "ua-update-download", "ua-update-install", "ua-update-page", "ua-update-ready-get"]);
 const LISTEN = new Set(["ua-update-available", "ua-update-progress", "ua-update-ready", "ua-update-error"]);
 
 contextBridge.exposeInMainWorld("ua", {
