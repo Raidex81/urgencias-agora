@@ -131,6 +131,8 @@ function createWindow() {
         const errors = [];
         win.webContents.on("console-message", (e, level, message) => { if (level >= 3 && !/net::ERR|Failed to load resource/.test(message)) errors.push(message); });
         win.webContents.on("render-process-gone", () => errors.push("the page crashed"));
+        win.webContents.on("did-fail-load", (e, code, desc, url) => errors.push(`page did not load: ${code} ${desc} ${url}`));
+        win.webContents.on("preload-error", (e, p, err) => errors.push(`preload failed: ${err && err.message}`));
         win.webContents.once("did-finish-load", () => setTimeout(async () => {
             const n = await win.webContents.executeJavaScript("document.querySelectorAll('.unit').length").catch(() => 0);
             if (n < 10) errors.push(`only ${n} units on the page`);

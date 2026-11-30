@@ -1,0 +1,24 @@
+# Opens the real Windows build (packed into app.asar, with the security fuses on) and checks the page
+# shows the health units. The release check runs the app unpacked, where the fuses don't apply.
+name: Smoke test (packaged)
+on:
+  workflow_dispatch:
+  pull_request:
+jobs:
+  packaged:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx electron-builder --win dir --publish never
+      - name: Open the packed app
+        shell: pwsh
+        env: { UA_SMOKE: "1" }
+        run: |
+          $exe = Get-ChildItem dist/win-unpacked -Filter *.exe | Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
+          Write-Host "Running $($exe.FullName)"
+          $p = Start-Process -FilePath $exe.FullName -PassThru -Wait -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Get-Content out.txt; Get-Content err.txt
+          if ($p.ExitCode -ne 0) { throw "smoke failed with $($p.ExitCode)" }
