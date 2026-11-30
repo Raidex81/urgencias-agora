@@ -1,7 +1,7 @@
 {
   "name": "urgencias-agora",
   "productName": "Urgências Agora",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "As urgências dos hospitais públicos de Portugal antes de sair de casa: que urgências cada unidade tem, quanto é procurada, os tempos de espera oficiais e o SNS 24.",
   "main": "main.js",
   "scripts": {
