@@ -1,0 +1,2 @@
+# Windows scripts need Windows line endings (cmd.exe misreads labels otherwise)
+*.cmd text eol=crlf

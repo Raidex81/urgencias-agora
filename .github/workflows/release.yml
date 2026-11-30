@@ -1,0 +1,87 @@
+# Checks Urgências Agora, then builds it for Windows and macOS and publishes it to GitHub Releases.
+# Runs when a version tag (v1.2.3) is pushed, or from Actions › Release › Run workflow.
+# The release is named after the version in package.json. Installed Windows apps update
+# themselves from it; Macs get an in-app "new version" link to the download.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    # The tests, then the real app started on a virtual screen: a release never goes out if the page has an error.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Tests (what the SNS's open data turns into)
+        run: node tests/data.test.js
+      - name: The app opens and shows the health units without an error
+        run: xvfb-run -a npx electron . --no-sandbox
+        env:
+          UA_SMOKE: "1"
+
+  prepare:
+    # Creates the tag and ONE draft release first, so both builds upload into the same release.
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          git fetch --tags -q
+          if ! git rev-parse -q --verify "refs/tags/$V" >/dev/null; then
+            git tag "$V" && git push origin "$V"
+          fi
+          # A version that's already out stays as it is: raise the version to release again.
+          if gh release view "$V" --json isDraft -q .isDraft 2>/dev/null | grep -q false; then
+            echo "::error::Urgências Agora ${V#v} is already out. Raise the version in package.json first."; exit 1
+          fi
+          # Remove a half-finished draft for this version, then make a fresh DRAFT.
+          for id in $(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" -q ".[] | select(.tag_name==\"$V\") | .id"); do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"
+          done
+          gh release create "$V" --title "Urgências Agora ${V#v}" --notes "Download below: Windows = Urgencias-Agora-Setup-${V#v}.exe · Mac = the .dmg (arm64 for Apple chips, x64 for Intel)." --verify-tag --draft
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Build and publish
+        run: npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+  publish:
+    # Only now does the release become visible (and installed apps see it), with every file in place.
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          gh release edit "$V" --draft=false --latest

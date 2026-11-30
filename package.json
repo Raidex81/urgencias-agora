@@ -1,0 +1,94 @@
+{
+  "name": "urgencias-agora",
+  "productName": "Urgências Agora",
+  "version": "1.0.0",
+  "description": "As urgências dos hospitais públicos de Portugal antes de sair de casa: que urgências cada unidade tem, quanto é procurada, os tempos de espera oficiais e o SNS 24.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/data.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "author": "Raidex81",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Raidex81/urgencias-agora.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.raidex81.urgenciasagora",
+    "productName": "Urgências Agora",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "lib/**/*",
+      "src/**/*",
+      "data/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false,
+      "resetAdHocDarwinSignature": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Raidex81",
+      "repo": "urgencias-agora",
+      "releaseType": "draft"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "Urgencias-Agora-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Urgências Agora",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.medical",
+      "icon": "build/icon.png",
+      "artifactName": "Urgencias-Agora-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "sign": false
+    }
+  }
+}

@@ -1,0 +1,690 @@
+{
+ "month": "2026-08",
+ "source": "Portal da Transparência do SNS: Atendimentos por Tipo de Urgência Hospitalar",
+ "results": [
+  {
+   "instituicao": "Hospital de Cascais, PPP",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.418207,
+    "lat": 38.730076
+   },
+   "urgencias_geral": 54894,
+   "urgencias_pediatricas": 23413,
+   "urgencia_obstetricia": 8841
+  },
+  {
+   "instituicao": "Unidade Local de Saúde Castelo Branco, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -7.499876,
+    "lat": 39.822737
+   },
+   "urgencias_geral": 32609,
+   "urgencias_pediatricas": 9882,
+   "urgencia_obstetricia": 2323
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Arrábida, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -8.881073,
+    "lat": 38.529351
+   },
+   "urgencias_geral": 56311,
+   "urgencias_pediatricas": 19569,
+   "urgencia_obstetricia": 2901
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Cova da Beira, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -7.0,
+    "lat": 40.2776794433594
+   },
+   "urgencias_geral": 33323,
+   "urgencias_pediatricas": 9844,
+   "urgencia_obstetricia": 2421
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Guarda, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -7.0,
+    "lat": 40.5309943471486
+   },
+   "urgencias_geral": 54644,
+   "urgencias_pediatricas": 9839,
+   "urgencia_obstetricia": 2351
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Lezíria, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -8.715083,
+    "lat": 39.232503
+   },
+   "urgencias_geral": 50243,
+   "urgencias_pediatricas": 13505,
+   "urgencia_obstetricia": 3726
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Póvoa de Varzim/Vila do Conde, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.758784,
+    "lat": 41.383183
+   },
+   "urgencias_geral": 44887,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Região de Aveiro, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -8.654388,
+    "lat": 40.636332
+   },
+   "urgencias_geral": 80009,
+   "urgencias_pediatricas": 24724,
+   "urgencia_obstetricia": 3966
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Região de Leiria, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -8.79444,
+    "lat": 39.7418
+   },
+   "urgencias_geral": 83438,
+   "urgencias_pediatricas": 14853,
+   "urgencia_obstetricia": 4463
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Almada-Seixal, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.17597,
+    "lat": 38.67381
+   },
+   "urgencias_geral": 62414,
+   "urgencias_pediatricas": 20365,
+   "urgencia_obstetricia": 15562
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Amadora/Sintra, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.0,
+    "lat": 38.7436332060551
+   },
+   "urgencias_geral": 98814,
+   "urgencias_pediatricas": 30606,
+   "urgencia_obstetricia": 11782
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Barcelos/Esposende, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.616604,
+    "lat": 41.533438
+   },
+   "urgencias_geral": 35374,
+   "urgencias_pediatricas": 5931,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Braga, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.3,
+    "lat": 41.562328338623
+   },
+   "urgencias_geral": 98313,
+   "urgencias_pediatricas": 18805,
+   "urgencia_obstetricia": 7154
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Coimbra, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -8.410075,
+    "lat": 40.217426
+   },
+   "urgencias_geral": 114582,
+   "urgencias_pediatricas": 32035,
+   "urgencia_obstetricia": 11728
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Dão-Lafões, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -7.91039,
+    "lat": 40.6509
+   },
+   "urgencias_geral": 90217,
+   "urgencias_pediatricas": 17002,
+   "urgencia_obstetricia": 8036
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Entre Douro e Vouga, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.54567,
+    "lat": 40.9295
+   },
+   "urgencias_geral": 88000,
+   "urgencias_pediatricas": 15500,
+   "urgencia_obstetricia": 5141
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Lisboa Ocidental, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.21711,
+    "lat": 38.7084
+   },
+   "urgencias_geral": 62187,
+   "urgencias_pediatricas": 16033,
+   "urgencia_obstetricia": 8109
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Loures-Odivelas, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.176301,
+    "lat": 38.821769
+   },
+   "urgencias_geral": 43433,
+   "urgencias_pediatricas": 15575,
+   "urgencia_obstetricia": 11391
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Matosinhos, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.663374,
+    "lat": 41.181859
+   },
+   "urgencias_geral": 48206,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": 6135
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Santa Maria, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.0,
+    "lat": 38.7500648498535
+   },
+   "urgencias_geral": 80990,
+   "urgencias_pediatricas": 27685,
+   "urgencia_obstetricia": 9432
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Santo António, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.619536,
+    "lat": 41.147283
+   },
+   "urgencias_geral": 80402,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": 10194
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de São João, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.60193,
+    "lat": 41.1833
+   },
+   "urgencias_geral": 111382,
+   "urgencias_pediatricas": 49113,
+   "urgencia_obstetricia": 8335
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de São José, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.13654,
+    "lat": 38.7169
+   },
+   "urgencias_geral": 89720,
+   "urgencias_pediatricas": 41140,
+   "urgencia_obstetricia": 12628
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Trás-os-Montes e Alto Douro, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -7.760103,
+    "lat": 41.310331
+   },
+   "urgencias_geral": 124285,
+   "urgencias_pediatricas": 18045,
+   "urgencia_obstetricia": 3433
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Vila Nova de Gaia/Espinho, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.0,
+    "lat": 41.1254463195801
+   },
+   "urgencias_geral": 86929,
+   "urgencias_pediatricas": 21276,
+   "urgencia_obstetricia": 5824
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alentejo Central, EPE",
+   "regiao": "Região de Saúde do Alentejo",
+   "localizacao_geografica": {
+    "lon": -7.903064,
+    "lat": 38.568838
+   },
+   "urgencias_geral": 35003,
+   "urgencias_pediatricas": 11038,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Algarve, EPE",
+   "regiao": "Região de Saúde do Algarve",
+   "localizacao_geografica": {
+    "lon": -7.928949,
+    "lat": 37.024668
+   },
+   "urgencias_geral": 186620,
+   "urgencias_pediatricas": 45523,
+   "urgencia_obstetricia": 12961
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alto Alentejo, EPE",
+   "regiao": "Região de Saúde do Alentejo",
+   "localizacao_geografica": {
+    "lon": -7.4267,
+    "lat": 39.2999
+   },
+   "urgencias_geral": 50156,
+   "urgencias_pediatricas": 6025,
+   "urgencia_obstetricia": 1865
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alto Ave, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.338685,
+    "lat": 41.488574
+   },
+   "urgencias_geral": 67744,
+   "urgencias_pediatricas": 18929,
+   "urgencia_obstetricia": 7966
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alto Minho, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.832517,
+    "lat": 41.697519
+   },
+   "urgencias_geral": 82489,
+   "urgencias_pediatricas": 14289,
+   "urgencia_obstetricia": 4706
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Arco Ribeirinho, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.0,
+    "lat": 38.6527214050293
+   },
+   "urgencias_geral": 61746,
+   "urgencias_pediatricas": 18618,
+   "urgencia_obstetricia": 1258
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Baixo Alentejo, EPE",
+   "regiao": "Região de Saúde do Alentejo",
+   "localizacao_geografica": {
+    "lon": -7.86863,
+    "lat": 38.0146
+   },
+   "urgencias_geral": 60235,
+   "urgencias_pediatricas": 10611,
+   "urgencia_obstetricia": 3015
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Baixo Mondego, EPE",
+   "regiao": "Região de Saúde do Centro",
+   "localizacao_geografica": {
+    "lon": -8.8606,
+    "lat": 40.130297609
+   },
+   "urgencias_geral": 31054,
+   "urgencias_pediatricas": 9821,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Estuário do Tejo, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -8.984882,
+    "lat": 38.977344
+   },
+   "urgencias_geral": 50212,
+   "urgencias_pediatricas": 9965,
+   "urgencia_obstetricia": 713
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Litoral Alentejano, EPE",
+   "regiao": "Região de Saúde do Alentejo",
+   "localizacao_geografica": {
+    "lon": -8.731693,
+    "lat": 38.039936
+   },
+   "urgencias_geral": 60629,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Médio Ave, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.0,
+    "lat": 41.3422317504883
+   },
+   "urgencias_geral": 50451,
+   "urgencias_pediatricas": 14710,
+   "urgencia_obstetricia": 5220
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Médio Tejo, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -8.404399,
+    "lat": 39.605565
+   },
+   "urgencias_geral": 76929,
+   "urgencias_pediatricas": 17775,
+   "urgencia_obstetricia": 2497
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Nordeste, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -6.768198,
+    "lat": 41.802452
+   },
+   "urgencias_geral": 65831,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Oeste, EPE",
+   "regiao": "Região de Saúde LVT",
+   "localizacao_geografica": {
+    "lon": -9.0,
+    "lat": 39.4055519104004
+   },
+   "urgencias_geral": 70672,
+   "urgencias_pediatricas": 22231,
+   "urgencia_obstetricia": 5247
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Tâmega e Sousa, EPE",
+   "regiao": "Região de Saúde Norte",
+   "localizacao_geografica": {
+    "lon": -8.0,
+    "lat": 41.1971153671548
+   },
+   "urgencias_geral": 107717,
+   "urgencias_pediatricas": 19173,
+   "urgencia_obstetricia": 8125
+  }
+ ],
+ "previousMonth": "2026-07",
+ "previous": [
+  {
+   "instituicao": "Hospital de Cascais, PPP",
+   "urgencias_geral": 47526,
+   "urgencias_pediatricas": 20875,
+   "urgencia_obstetricia": 7525
+  },
+  {
+   "instituicao": "Unidade Local de Saúde Castelo Branco, EPE",
+   "urgencias_geral": 28201,
+   "urgencias_pediatricas": 8927,
+   "urgencia_obstetricia": 2040
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Arrábida, EPE",
+   "urgencias_geral": 48717,
+   "urgencias_pediatricas": 17379,
+   "urgencia_obstetricia": 2553
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Cova da Beira, EPE",
+   "urgencias_geral": 28787,
+   "urgencias_pediatricas": 8835,
+   "urgencia_obstetricia": 2079
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Guarda, EPE",
+   "urgencias_geral": 46427,
+   "urgencias_pediatricas": 8673,
+   "urgencia_obstetricia": 2116
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Lezíria, EPE",
+   "urgencias_geral": 43506,
+   "urgencias_pediatricas": 12007,
+   "urgencia_obstetricia": 3357
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Póvoa de Varzim/Vila do Conde, EPE",
+   "urgencias_geral": 37290,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Região de Aveiro, EPE",
+   "urgencias_geral": 69313,
+   "urgencias_pediatricas": 22240,
+   "urgencia_obstetricia": 3414
+  },
+  {
+   "instituicao": "Unidade Local de Saúde da Região de Leiria, EPE",
+   "urgencias_geral": 71552,
+   "urgencias_pediatricas": 13005,
+   "urgencia_obstetricia": 4028
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Almada-Seixal, EPE",
+   "urgencias_geral": 54107,
+   "urgencias_pediatricas": 18395,
+   "urgencia_obstetricia": 13624
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Amadora/Sintra, EPE",
+   "urgencias_geral": 84617,
+   "urgencias_pediatricas": 27497,
+   "urgencia_obstetricia": 9652
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Barcelos/Esposende, EPE",
+   "urgencias_geral": 30632,
+   "urgencias_pediatricas": 5329,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Braga, EPE",
+   "urgencias_geral": 84341,
+   "urgencias_pediatricas": 16689,
+   "urgencia_obstetricia": 6428
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Coimbra, EPE",
+   "urgencias_geral": 98754,
+   "urgencias_pediatricas": 28680,
+   "urgencia_obstetricia": 10174
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Dão-Lafões, EPE",
+   "urgencias_geral": 77688,
+   "urgencias_pediatricas": 15310,
+   "urgencia_obstetricia": 7081
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Entre Douro e Vouga, EPE",
+   "urgencias_geral": 76340,
+   "urgencias_pediatricas": 13919,
+   "urgencia_obstetricia": 4529
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Lisboa Ocidental, EPE",
+   "urgencias_geral": 54110,
+   "urgencias_pediatricas": 14628,
+   "urgencia_obstetricia": 7805
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Loures-Odivelas, EPE",
+   "urgencias_geral": 37482,
+   "urgencias_pediatricas": 14019,
+   "urgencia_obstetricia": 9767
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Matosinhos, EPE",
+   "urgencias_geral": 41862,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": 5358
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Santa Maria, EPE",
+   "urgencias_geral": 70079,
+   "urgencias_pediatricas": 24716,
+   "urgencia_obstetricia": 8050
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Santo António, EPE",
+   "urgencias_geral": 69531,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": 8874
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de São João, EPE",
+   "urgencias_geral": 96553,
+   "urgencias_pediatricas": 44006,
+   "urgencia_obstetricia": 7208
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de São José, EPE",
+   "urgencias_geral": 77685,
+   "urgencias_pediatricas": 36971,
+   "urgencia_obstetricia": 10673
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Trás-os-Montes e Alto Douro, EPE",
+   "urgencias_geral": 106104,
+   "urgencias_pediatricas": 16027,
+   "urgencia_obstetricia": 2971
+  },
+  {
+   "instituicao": "Unidade Local de Saúde de Vila Nova de Gaia/Espinho, EPE",
+   "urgencias_geral": 75013,
+   "urgencias_pediatricas": 18967,
+   "urgencia_obstetricia": 5043
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alentejo Central, EPE",
+   "urgencias_geral": 30296,
+   "urgencias_pediatricas": 9787,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Algarve, EPE",
+   "urgencias_geral": 158042,
+   "urgencias_pediatricas": 39548,
+   "urgencia_obstetricia": 11078
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alto Alentejo, EPE",
+   "urgencias_geral": 43368,
+   "urgencias_pediatricas": 5395,
+   "urgencia_obstetricia": 1630
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alto Ave, EPE",
+   "urgencias_geral": 58855,
+   "urgencias_pediatricas": 17079,
+   "urgencia_obstetricia": 6740
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Alto Minho, EPE",
+   "urgencias_geral": 70101,
+   "urgencias_pediatricas": 12730,
+   "urgencia_obstetricia": 4031
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Arco Ribeirinho, EPE",
+   "urgencias_geral": 53998,
+   "urgencias_pediatricas": 16723,
+   "urgencia_obstetricia": 1258
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Baixo Alentejo, EPE",
+   "urgencias_geral": 51840,
+   "urgencias_pediatricas": 9469,
+   "urgencia_obstetricia": 2629
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Baixo Mondego, EPE",
+   "urgencias_geral": 26375,
+   "urgencias_pediatricas": 8580,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Estuário do Tejo, EPE",
+   "urgencias_geral": 43654,
+   "urgencias_pediatricas": 9143,
+   "urgencia_obstetricia": 713
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Litoral Alentejano, EPE",
+   "urgencias_geral": 51470,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Médio Ave, EPE",
+   "urgencias_geral": 43755,
+   "urgencias_pediatricas": 13299,
+   "urgencia_obstetricia": 4533
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Médio Tejo, EPE",
+   "urgencias_geral": 66191,
+   "urgencias_pediatricas": 15887,
+   "urgencia_obstetricia": 2214
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Nordeste, EPE",
+   "urgencias_geral": 56434,
+   "urgencias_pediatricas": null,
+   "urgencia_obstetricia": null
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Oeste, EPE",
+   "urgencias_geral": 60347,
+   "urgencias_pediatricas": 19900,
+   "urgencia_obstetricia": 4574
+  },
+  {
+   "instituicao": "Unidade Local de Saúde do Tâmega e Sousa, EPE",
+   "urgencias_geral": 93399,
+   "urgencias_pediatricas": 17212,
+   "urgencia_obstetricia": 7073
+  }
+ ],
+ "note": "The dataset counts visits since January of each year: a month is its total minus the month before."
+}
