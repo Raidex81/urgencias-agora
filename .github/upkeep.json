@@ -1,0 +1,8 @@
+{
+    "mode": "release",
+    "releaseWorkflow": "release.yml",
+    "smokeEnv": "UA_SMOKE",
+    "checks": [
+        "npm test"
+    ]
+}
