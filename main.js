@@ -9,7 +9,7 @@
 //
 // It updates itself from its GitHub releases (you choose when to install).
 "use strict";
-const { app, BrowserWindow, ipcMain, shell, clipboard, Menu } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, clipboard, Menu, session } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const https = require("https");
 const path = require("path");
@@ -59,7 +59,10 @@ async function units({ fresh = false } = {}) {
         return { at: null, month: snap.month, results: snap.results, previous: snap.previous || [], from: "built-in", offline: true };
     }
 }
-ipcMain.handle("ua-data", async (event, q = {}) => {
+// Only the app's own page (its window, loaded from the app's files) may ask the main process for anything.
+const fromApp = (event) => !!(win && !win.isDestroyed() && event.sender === win.webContents && event.senderFrame && /^file:\/\//i.test(event.senderFrame.url));
+const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => (fromApp(event) ? fn(event, ...args) : null));
+handle("ua-data", async (event, q = {}) => {
     const v = await units({ fresh: !!(q && q.fresh) });
     const list = data.normalize({ results: v.results }, v.month, { results: v.previous || [] });
     return { month: v.month, monthLabel: data.monthLabel(v.month), at: v.at, from: v.from, offline: !!v.offline,
@@ -67,9 +70,9 @@ ipcMain.handle("ua-data", async (event, q = {}) => {
 });
 
 // ---- Favourites and choices --------------------------------------------------------------
-ipcMain.handle("ua-prefs-get", () => readJson(file("prefs.json"), {}));
-ipcMain.handle("ua-prefs-set", (event, { key, value } = {}) => {
-    if (typeof key !== "string" || !/^[\w:.-]{1,40}$/.test(key) || JSON.stringify(value === undefined ? null : value).length > 20000) return false;
+handle("ua-prefs-get", () => readJson(file("prefs.json"), {}));
+handle("ua-prefs-set", (event, { key, value } = {}) => {
+    if (typeof key !== "string" || !/^[\w:.-]{1,40}$/.test(key) || ["__proto__", "constructor", "prototype"].includes(key) || JSON.stringify(value === undefined ? null : value).length > 20000) return false;
     const p = readJson(file("prefs.json"), {});
     if (value === null || value === undefined) delete p[key]; else p[key] = value;
     writeJson(file("prefs.json"), p);
@@ -79,7 +82,7 @@ ipcMain.handle("ua-prefs-set", (event, { key, value } = {}) => {
 // ---- The official live waiting times: their own page, in a window of its own --------------
 // The page keeps no address per hospital, so the unit's name goes on the clipboard to paste in its search.
 let official = null;
-ipcMain.handle("ua-official", (event, name) => {
+handle("ua-official", (event, name) => {
     if (typeof name === "string" && name.length < 120) clipboard.writeText(name);
     if (official && !official.isDestroyed()) { official.show(); official.focus(); return true; }
     official = new BrowserWindow({ width: 1200, height: 900, title: "Tempos de espera (SNS)", autoHideMenuBar: true, parent: undefined,
@@ -88,14 +91,17 @@ ipcMain.handle("ua-official", (event, name) => {
     official.loadURL(OFFICIAL);
     // links that leave the official site open in the browser
     official.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: "deny" }; });
+    // the official page stays on https (no file://, no custom schemes)
+    official.webContents.on("will-navigate", (e, url) => { if (!/^https:\/\//i.test(url)) e.preventDefault(); });
+    official.webContents.on("will-redirect", (e, url) => { if (!/^https:\/\//i.test(url)) e.preventDefault(); });
     official.on("closed", () => { official = null; });
     return true;
 });
-ipcMain.handle("ua-open", (event, url) => {
+handle("ua-open", (event, url) => {
     if (typeof url === "string" && (/^https:\/\/(www\.)?google\.com\/maps\//i.test(url) || /^https:\/\/(github\.com|www\.sns24\.gov\.pt|transparencia\.sns\.gov\.pt)\//i.test(url))) shell.openExternal(url);
     return true;
 });
-ipcMain.handle("ua-version", () => app.getVersion());
+handle("ua-version", () => app.getVersion());
 
 // ---- Updates from GitHub releases: you see the new version and choose when to install ------
 // Like Riftgate and Yliop: on Windows the update downloads in the background and installs itself,
@@ -110,10 +116,10 @@ autoUpdater.on("update-available", (info) => { if (MANUAL) tell("ua-update-avail
 autoUpdater.on("download-progress", (p) => tell("ua-update-progress", Math.round(p.percent)));
 autoUpdater.on("update-downloaded", (info) => { ready = info.version; tell("ua-update-ready", { version: info.version }); });
 autoUpdater.on("error", (err) => { console.error("[updater]", err.message || err); });
-ipcMain.handle("ua-update-ready-get", () => ready);
-ipcMain.handle("ua-update-download", () => autoUpdater.downloadUpdate().then(() => true).catch(() => false));
-ipcMain.handle("ua-update-install", () => { autoUpdater.quitAndInstall(true, true); return true; });
-ipcMain.handle("ua-update-page", () => shell.openExternal("https://github.com/Raidex81/urgencias-agora/releases/latest"));
+handle("ua-update-ready-get", () => ready);
+handle("ua-update-download", () => autoUpdater.downloadUpdate().then(() => true).catch(() => false));
+handle("ua-update-install", () => { autoUpdater.quitAndInstall(true, true); return true; });
+handle("ua-update-page", () => shell.openExternal("https://github.com/Raidex81/urgencias-agora/releases/latest"));
 function checkForUpdates(attempt = 1) {
     if (!app.isPackaged) return;
     autoUpdater.checkForUpdates().catch(() => { if (attempt < 3) setTimeout(() => checkForUpdates(attempt + 1), 15000 * attempt); });
@@ -150,6 +156,9 @@ function createWindow() {
 app.whenReady().then(() => {
     if (process.platform === "win32") app.setAppUserModelId(app.isPackaged ? "com.raidex81.urgenciasagora" : "com.raidex81.urgenciasagora.dev");
     if (process.platform !== "darwin") Menu.setApplicationMenu(null);
+    // neither the app nor the official page needs camera, microphone, location, notifications…: always no
+    session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => callback(false));
+    session.defaultSession.setPermissionCheckHandler(() => false);
     createWindow();
     setTimeout(checkForUpdates, 5000);
     setInterval(checkForUpdates, 6 * 3600e3);
