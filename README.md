@@ -52,7 +52,7 @@ Não substitui aconselhamento médico.
 
 ## Privacidade
 
-A aplicação não pede conta, não guarda nada sobre si e não envia nada: só lê os dados abertos do SNS
+A aplicação não pede conta e não guarda nem envia nada sobre si: só lê os dados abertos do SNS (e procura versões novas no GitHub)
 e guarda no computador os seus favoritos e a última cópia dos dados.
 
 ## De onde vêm os dados
