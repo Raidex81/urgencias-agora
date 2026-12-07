@@ -3,6 +3,8 @@
 As urgências dos hospitais públicos de Portugal, antes de sair de casa. Uma aplicação gratuita para
 Windows e Mac.
 
+![Urgências Agora: o SNS 24 e o 112 sempre à vista, e cada unidade de saúde com as urgências que tem](screenshots/inicio.jpg)
+
 - **Cada unidade de saúde (ULS)** do SNS com urgência: que urgências tem (geral, pediátrica,
   obstétrica), a região, e quanto é procurada (atendimentos por dia, em média, no último mês publicado).
 - **Tempos agora**: abre a página oficial do SNS com os tempos de espera em direto e copia o nome da
@@ -15,6 +17,44 @@ Windows e Mac.
 Funciona sem internet com a última cópia dos dados que guardou (e com a que vem com a aplicação).
 Não substitui aconselhamento médico.
 
+![As unidades da região de Lisboa e Vale do Tejo, com os atendimentos por dia](screenshots/lisboa.jpg)
+
+## Download
+
+| Computador | Ficheiro |
+|---|---|
+| Windows 10/11 | `Urgencias-Agora-Setup-x.y.z.exe` |
+| Mac com chip Apple (M1 ou mais recente) | o `.dmg` com `arm64` no nome |
+| Mac com chip Intel | o `.dmg` com `x64` no nome |
+
+**👉 [Transferir a última versão](https://github.com/Raidex81/urgencias-agora/releases/latest)** (em
+**Assets**, escolha o ficheiro do seu computador).
+
+- **Windows, na primeira instalação:** o Windows pode mostrar "O Windows protegeu o seu PC", porque a
+  aplicação ainda não é assinada digitalmente. Clique em **Mais informações › Executar mesmo assim**.
+  Só acontece uma vez.
+- **Mac, na primeira instalação:** abra o `.dmg`, arraste a aplicação para Aplicações e, da primeira
+  vez, **clique com o botão direito › Abrir**.
+- **Atualizações:** no Windows, cada versão nova é transferida em segundo plano e instalada quando
+  fecha a aplicação, sem ter de fazer nada (ou logo, com **Atualizar** no aviso). No Mac, um aviso leva à transferência da versão nova.
+
+## Como se usa
+
+1. **Antes de ir, ligue para o SNS 24 (808 24 24 24).** Diz-lhe se precisa mesmo de ir e para onde.
+   Numa emergência, ligue **112**.
+2. Escolha a região (Norte, Centro, Lisboa e Vale do Tejo, Alentejo, Algarve) ou procure pela unidade
+   ou pela cidade. Marque as suas com a estrela e use **Só favoritos**.
+3. Cada cartão diz que urgências a unidade tem (**geral, pediátrica, obstétrica**; as que não tem
+   aparecem riscadas) e quanto é procurada: os atendimentos por dia, em média, no último mês
+   publicado, de **Menos procurada** a **Muito procurada**. **Por nome** muda a ordem.
+4. **Tempos agora** abre a página oficial do SNS com os tempos de espera em direto (e copia o nome da
+   unidade, para colar na pesquisa dessa página). **Como chegar** abre o mapa.
+
+## Privacidade
+
+A aplicação não pede conta, não guarda nada sobre si e não envia nada: só lê os dados abertos do SNS
+e guarda no computador os seus favoritos e a última cópia dos dados.
+
 ## De onde vêm os dados
 
 - **Dados abertos do SNS:** o conjunto “Atendimentos por Tipo de Urgência Hospitalar” do
@@ -24,11 +64,6 @@ Não substitui aconselhamento médico.
   do Ministério da Saúde (SPMS, especificação ET-RSE-WebAPI), que precisa de credenciais pedidas à
   SPMS. Dá, por instituição e por cor da triagem de Manchester, o tempo médio de espera e quantas
   pessoas estão à espera. Quando o acesso chegar, os tempos aparecem em cada unidade.
-
-## Download
-
-[Última versão](https://github.com/Raidex81/urgencias-agora/releases/latest): Windows =
-`Urgencias-Agora-Setup-x.y.z.exe`; Mac = o `.dmg` (arm64 para chips Apple, x64 para Intel).
 
 ## Publicar uma versão
 
