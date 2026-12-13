@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
-      - name: Tests (what the SNS's open data turns into)
-        run: node tests/data.test.js
+      - name: Tests (the SNS's open data, and the live waiting times)
+        run: npm test
       - name: The app opens and shows the health units without an error
         run: xvfb-run -a npx electron . --no-sandbox
         env:

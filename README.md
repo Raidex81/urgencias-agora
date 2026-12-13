@@ -7,6 +7,8 @@ Windows e Mac.
 
 - **Cada unidade de saúde (ULS)** do SNS com urgência: que urgências tem (geral, pediátrica,
   obstétrica), a região, e quanto é procurada (atendimentos por dia, em média, no último mês publicado).
+- **Tempos de espera em direto** (quando a SPMS der o acesso): em cada unidade, os seus hospitais, com a
+  espera média e as pessoas à espera por cor da triagem.
 - **Tempos agora**: abre a página oficial do SNS com os tempos de espera em direto e copia o nome da
   unidade, para colar na pesquisa da página.
 - **Favoritos** primeiro, pesquisa, regiões, e ordenar pelas mais ou menos procuradas.
@@ -52,7 +54,7 @@ Não substitui aconselhamento médico.
 
 ## Privacidade
 
-A aplicação não pede conta e não guarda nem envia nada sobre si: só lê os dados abertos do SNS (e procura versões novas no GitHub)
+A aplicação não pede conta e não guarda nem envia nada sobre si: só lê os dados abertos do SNS e os tempos de espera (e procura versões novas no GitHub)
 e guarda no computador os seus favoritos e a última cópia dos dados.
 
 ## De onde vêm os dados
@@ -60,10 +62,13 @@ e guarda no computador os seus favoritos e a última cópia dos dados.
 - **Dados abertos do SNS:** o conjunto “Atendimentos por Tipo de Urgência Hospitalar” do
   [Portal da Transparência do SNS](https://transparencia.sns.gov.pt), lido uma vez por dia
   (`lib/data.js`). Dá, por unidade, a região, a localização e os atendimentos de cada urgência por mês.
-- **Tempos de espera em direto (próxima versão):** a interface oficial TEMS dos Serviços Partilhados
-  do Ministério da Saúde (SPMS, especificação ET-RSE-WebAPI), que precisa de credenciais pedidas à
-  SPMS. Dá, por instituição e por cor da triagem de Manchester, o tempo médio de espera e quantas
-  pessoas estão à espera. Quando o acesso chegar, os tempos aparecem em cada unidade.
+- **Tempos de espera em direto:** a interface oficial TEMS dos Serviços Partilhados do Ministério da
+  Saúde (SPMS, especificação ET-RSE-WebAPI). Dá, por hospital e por cor da triagem de Manchester, o
+  tempo médio de espera e quantas pessoas estão à espera. As credenciais da SPMS não podem ir dentro de
+  uma aplicação pública, por isso ficam num pequeno intermediário (`supabase/functions/urgencias-tems`)
+  que as guarda e partilha a mesma resposta com todos durante 5 minutos (`lib/tems.js` liga cada hospital
+  à sua unidade). Enquanto a SPMS não der o acesso, o intermediário responde que ainda não está ligado e
+  a aplicação continua como antes: **Tempos agora** abre a página oficial.
 
 ## Publicar uma versão
 

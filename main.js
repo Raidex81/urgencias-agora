@@ -4,8 +4,9 @@
 //
 // Data: the SNS Transparency Portal's open data (lib/data.js), read once a day and
 // kept for when there's no internet; a copy ships with the app. The live waiting
-// times by triage colour come from SPMS's official interface (TEMS) once it gives
-// the app access; until then "Tempos agora" opens the official page.
+// times by triage colour come from SPMS's official interface (TEMS), through the
+// app's relay, which holds SPMS's credentials (lib/tems.js). Until SPMS gives them,
+// the relay says so and "Tempos agora" opens the official page.
 //
 // It updates itself from its GitHub releases (you choose when to install).
 "use strict";
@@ -15,8 +16,11 @@ const https = require("https");
 const path = require("path");
 const fs = require("fs");
 const data = require("./lib/data");
+const tems = require("./lib/tems");
 
 const OFFICIAL = "https://tempos.min-saude.pt/urgencia";
+// The relay for SPMS's live waiting times (supabase/functions/urgencias-tems in this repository)
+const LIVE = "https://hblndwtdksnxlzlhiqir.supabase.co/functions/v1/urgencias-tems";
 let win = null;
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -62,11 +66,35 @@ async function units({ fresh = false } = {}) {
 // Only the app's own page (its window, loaded from the app's files) may ask the main process for anything.
 const fromApp = (event) => !!(win && !win.isDestroyed() && event.sender === win.webContents && event.senderFrame && /^file:\/\//i.test(event.senderFrame.url));
 const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => (fromApp(event) ? fn(event, ...args) : null));
+async function unitList(opts) {
+    const v = await units(opts);
+    return { v, list: data.normalize({ results: v.results }, v.month, { results: v.previous || [] }) };
+}
 handle("ua-data", async (event, q = {}) => {
-    const v = await units({ fresh: !!(q && q.fresh) });
-    const list = data.normalize({ results: v.results }, v.month, { results: v.previous || [] });
+    const { v, list } = await unitList({ fresh: !!(q && q.fresh) });
     return { month: v.month, monthLabel: data.monthLabel(v.month), at: v.at, from: v.from, offline: !!v.offline,
         units: list.map((u) => ({ ...u, busy: data.busyLabel(u.perDay, list), maps: data.mapsUrl(u) })), regions: data.REGION_ORDER };
+});
+
+// ---- The live waiting times: from the relay, at most every 4 minutes; never kept on disk ----
+// (an old copy of a waiting time would be worse than none)
+let live = { at: 0, v: null };
+handle("ua-live", async () => {
+    if (Date.now() - live.at < 4 * 60e3) return live.v;
+    let v = null;
+    try {
+        const parsed = tems.parse(await getJson(LIVE, 15000));
+        if (parsed) {
+            const { list } = await unitList();
+            const m = tems.byUnit(parsed, list);
+            if (m.unmatched.length) console.log("[live] hospitals with no unit:", m.unmatched.join("; "));
+            v = { at: parsed.at, byUnit: Object.fromEntries(Object.entries(m.byUnit).map(([id, l]) => [id, l.map((i) => tems.display(i))])) };
+        }
+        live = { at: Date.now(), v };
+    } catch (e) {
+        live = { at: Date.now() - 3 * 60e3, v: null }; // no answer: try again in a minute
+    }
+    return live.v;
 });
 
 // ---- Favourites and choices --------------------------------------------------------------
