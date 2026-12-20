@@ -26,7 +26,7 @@
     const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
     const STAR = "★", STAR_OFF = "☆";
 
-    let prefs = {}, data = null, live = null, esc = null, query = "", region = "Todas", onlyFav = false, sort = "name";
+    let prefs = {}, data = null, live = null, esc = null, opened = new Set(), query = "", region = "Todas", onlyFav = false, sort = "name";
     const setPref = (key, value) => { prefs[key] = value; api.invoke("ua-prefs-set", { key, value }); };
     const favs = () => new Set(prefs.favourites || []);
 
@@ -58,19 +58,24 @@
     function escBlock(u) {
         const e = esc && esc.byUnit && esc.byUnit[u.id];
         if (!e || !e.hospitals.length) return null;
-        // the main hospital always; the others only when something isn't simply open
-        const shown = e.hospitals.filter((x, i) => i === 0 || x.services.some((sv) => sv.now.key !== "open"));
+        // the main hospital always, and the others when something isn't simply open; the rest on request
+        const all = opened.has(u.id);
+        const shown = e.hospitals.filter((x, i) => all || i === 0 || x.services.some((sv) => sv.now.key !== "open"));
         const rest = e.hospitals.length - shown.length;
         const svc = (sv) => h(`div.esvc.st-${sv.now.key}`, null,
             h("span.dot", { "aria-hidden": "true" }, DOT[sv.now.key] || "●"),
             h("span.etype", null, sv.type),
             h("span.estate", null, sv.now.label, sv.now.until && sv.now.key !== "open" ? ` até às ${sv.now.until}` : "",
-                sv.now.note ? h("small", null, sv.now.note) : null,
-                ...sv.next.map((n) => h("small", null, `A partir das ${n.at}: ${lower(n.label)}`))));
+                sv.now.note ? h("small.enote", null, `Agora: ${lower(sv.now.note)}`) : null,
+                // today's full hours: one line, or one per period with its state (the current one marked)
+                sv.today.length === 1 ? h("small.ehours", null, `Hoje: ${sv.today[0].hours}`)
+                    : h("span.eday", null, ...sv.today.map((x) => h(`small.ehours.st-${x.key}${x.now ? ".now" : ""}`, null, `${x.hours}: ${x.label}`))),
+                ...sv.notes.map((n) => h("small.ehours", null, `${n.note}: ${n.hours.join(", ")}`))));
         return h(`div.esc${["ref", "closed", "off"].includes(e.worst) ? ".esc-warn" : ""}`, null,
             h("p.esc-title", null, "Agora, segundo as escalas do SNS"),
             ...shown.map((x) => h("div.ehosp", null, e.hospitals.length > 1 ? h("b.ehosp-name", null, x.name) : null, ...x.services.map(svc))),
-            rest ? h("p.muted.small", null, `${rest === 1 ? "Mais 1 urgência" : `Mais ${rest} urgências`} da unidade, ${rest === 1 ? "aberta" : "abertas"}.`) : null,
+            rest || all ? h("button.more", { type: "button", onclick: () => { if (all) opened.delete(u.id); else opened.add(u.id); paint(); } },
+                all ? "Mostrar menos" : `Mostrar ${rest === 1 ? "a outra urgência" : `as outras ${rest} urgências`} da unidade (${rest === 1 ? "aberta" : "abertas"})`) : null,
             e.ahead.length ? h("div.ahead", null, h("b", null, "Próximos dias"),
                 ...e.ahead.slice(0, 5).map((a) => h(`p.st-${a.key}`, null, h("span.day", null, a.day), ` ${a.type}${e.hospitals.length > 1 ? ` (${a.hospital})` : ""}: ${lower(a.label)}${a.hours ? ` (${a.hours})` : ""}`)),
                 e.ahead.length > 5 ? h("p.muted.small", null, `e mais ${e.ahead.length - 5}`) : null) : null);

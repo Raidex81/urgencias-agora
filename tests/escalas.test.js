@@ -54,11 +54,23 @@ assert.strictEqual(vfx.kinds["Geral"], "open");
 assert.strictEqual(vfx.kinds["Obstétrica"], undefined, "no obstetric service in today's schedule");
 assert.strictEqual(vfx.worst, "ref");
 assert.deepStrictEqual(vfx.ahead.map((a) => [a.day, a.type, a.key, a.hours]), [["seg 21/12", "Pediátrica", "ref", "00:00 - 09:00, 20:00 - 24:00"], ["ter 22/12", "Pediátrica", "ref", "00:00 - 09:00, 20:00 - 24:00"]]);
+// today's full hours, for every service
+assert.deepStrictEqual(ped.today.map((x) => [x.hours, x.label, x.now]), [["24 horas", "só doentes enviados pelo INEM", true]]);
+assert.deepStrictEqual(vfx.hospitals[0].services.find((s) => s.kind === "Geral").today.map((x) => x.hours), ["24 horas"]);
+const lou = r.byUnit["uls-de-loures-odivelas"].hospitals[0].services.find((s) => s.kind === "Pediátrica");
+assert.deepStrictEqual(lou.today.map((x) => [x.hours, x.key, x.now]), [["00:00 - 09:00", "ref", false], ["09:00 - 21:00", "call", true], ["21:00 - 24:00", "ref", false]]);
+assert.strictEqual(e.hoursText("-"), "todo o dia");
+// periods in the same state are one; the notes keep their own hours
+const louObs = r.byUnit["uls-de-loures-odivelas"].hospitals[0].services.find((s) => s.type === "Obstétrica (regional)");
+assert.deepStrictEqual(louObs.today.map((x) => x.hours), ["24 horas"]);
+assert.deepStrictEqual(louObs.notes, [{ note: "Bloco de partos temporariamente sem vagas", hours: ["00:00 - 03:00", "03:15 - 07:15", "13:30 - 21:00"] }]);
+assert.strictEqual(louObs.now.until, "", "open all day: no 'until'");
 
 const santarem = r.byUnit["uls-da-leziria"].hospitals[0];
 assert.strictEqual(santarem.services[0].kind, "Obstétrica");
 assert.strictEqual(santarem.services[0].now.key, "closed", "the most serious first");
 assert.strictEqual(r.summary.closed, 1);
+assert.deepStrictEqual(santarem.services[0].today.map((x) => [x.hours, x.label]), [["todo o dia", "fechada"]]);
 
 const setubal = r.byUnit["uls-da-arrabida"].hospitals[0].services.find((s) => s.kind === "Obstétrica");
 assert.strictEqual(setubal.now.key, "call");
