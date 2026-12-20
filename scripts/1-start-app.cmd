@@ -7,5 +7,5 @@ echo Starting Urgencias Agora...
 powershell -NoProfile -Command "npm.cmd start 2>&1 | Tee-Object -FilePath 'scripts\last-run.log'"
 exit /b
 :err
-echo Something went wrong. Take a screenshot of this window for Claude.
+echo Something went wrong. Take a screenshot of this window.
 pause

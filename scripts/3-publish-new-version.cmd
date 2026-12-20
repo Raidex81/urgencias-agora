@@ -18,5 +18,5 @@ start "" https://github.com/Raidex81/urgencias-agora/actions
 pause
 exit /b
 :err
-echo Something went wrong. Take a screenshot of this window for Claude.
+echo Something went wrong. Take a screenshot of this window.
 pause

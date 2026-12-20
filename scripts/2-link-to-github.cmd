@@ -20,5 +20,5 @@ echo Connected and uploaded. Next: 3-publish-new-version.cmd, with version 1.0.0
 pause
 exit /b
 :err
-echo Something went wrong. Take a screenshot of this window for Claude.
+echo Something went wrong. Take a screenshot of this window.
 pause

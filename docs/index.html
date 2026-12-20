@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Urgências Agora — as urgências dos hospitais públicos, antes de sair de casa</title>
+<meta name="description" content="Aplicação gratuita para Windows e Mac: as urgências dos hospitais públicos de Portugal, que urgências cada unidade tem, quanto é procurada, como chegar, e o SNS 24 e o 112 sempre à vista.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="site.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="Urgências Agora">
+<meta property="og:title" content="Urgências Agora — antes de ir às urgências, saber para onde ir">
+<meta property="og:description" content="Gratuita, para Windows e Mac. As urgências dos hospitais públicos de Portugal, com o SNS 24 e o 112 sempre à vista. Não pede conta e não guarda dados de ninguém.">
+<meta property="og:url" content="https://raidex81.github.io/urgencias-agora/">
+<meta property="og:image" content="https://raidex81.github.io/urgencias-agora/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A aplicação Urgências Agora, com o SNS 24 e o 112 em destaque e as unidades de saúde do Norte">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <div class="brand">
+            <img src="img/icon.png" alt="" width="64" height="64">
+            <div>
+                <h1>Urgências Agora</h1>
+                <p>As urgências dos hospitais públicos de Portugal, antes de sair de casa.</p>
+            </div>
+        </div>
+        <p class="lead">Antes de ir às urgências, saber para onde ir: que urgências tem cada unidade de saúde, quanto é procurada, como lá chegar — com o SNS 24 e o 112 sempre à vista.</p>
+        <div class="cta">
+            <a class="btn primary" id="main-download" href="https://github.com/Raidex81/urgencias-agora/releases/latest">Transferir gratuitamente</a>
+            <a class="btn ghost" href="#transferir">Windows e Mac</a>
+        </div>
+        <p class="small" id="main-note">Gratuita · Não pede conta · Não guarda dados de ninguém</p>
+    </div>
+</header>
+
+<main>
+    <section class="sns wrap" aria-label="Números de ajuda">
+        <div>
+            <b>Antes de ir à urgência, ligue SNS 24</b>
+            <span>Diz-lhe se precisa mesmo de ir, e para onde.</span>
+        </div>
+        <a class="num" href="tel:808242424">808 24 24 24</a>
+        <a class="num em" href="tel:112"><small>Emergência</small>112</a>
+    </section>
+
+    <section class="wrap shot">
+        <img src="img/inicio.jpg" width="928" height="646" alt="A aplicação: o SNS 24 e o 112 em destaque, pesquisa, regiões e as unidades do Norte com as urgências que têm e os atendimentos por dia">
+    </section>
+
+    <section class="wrap">
+        <h2>O que mostra</h2>
+        <div class="grid">
+            <article><h3>Cada unidade de saúde</h3><p>Todas as unidades do SNS com urgência, e que urgências tem cada uma: geral, pediátrica, obstétrica.</p></article>
+            <article><h3>Quanto é procurada</h3><p>Os atendimentos por dia, em média, segundo os dados abertos do SNS — para saber onde costuma haver mais gente.</p></article>
+            <article><h3>Favoritos primeiro</h3><p>Marque as unidades perto de si e encontre-as logo. Pesquisa por nome ou cidade, e por região.</p></article>
+            <article><h3>Como chegar</h3><p>Abre o caminho no mapa com um clique.</p></article>
+            <article><h3>Tempos de espera</h3><p>"Tempos agora" abre a página oficial do SNS com os tempos em direto. Em breve, dentro da própria aplicação.</p></article>
+            <article><h3>Sempre atualizada</h3><p>Funciona sem internet com a última cópia dos dados, e atualiza-se sozinha quando sai uma versão nova.</p></article>
+        </div>
+    </section>
+
+    <section class="wrap" id="transferir">
+        <h2>Transferir</h2>
+        <p class="muted" id="version">A versão mais recente, diretamente do GitHub.</p>
+        <div class="downloads">
+            <a class="dl" id="dl-win" href="https://github.com/Raidex81/urgencias-agora/releases/latest">
+                <b>Windows</b><span>Windows 10 e 11</span><small class="file">Instalador .exe</small>
+            </a>
+            <a class="dl" id="dl-mac-arm" href="https://github.com/Raidex81/urgencias-agora/releases/latest">
+                <b>Mac com chip Apple</b><span>M1, M2, M3, M4 ou mais recente</span><small class="file">.dmg</small>
+            </a>
+            <a class="dl" id="dl-mac-intel" href="https://github.com/Raidex81/urgencias-agora/releases/latest">
+                <b>Mac com chip Intel</b><span>Macs mais antigos</span><small class="file">.dmg</small>
+            </a>
+        </div>
+        <p class="muted small">Não sabe qual é o seu Mac? Menu Apple › Acerca deste Mac: "Chip Apple M…" ou "Processador Intel".</p>
+
+        <div class="notes">
+            <article>
+                <h3>Windows: a primeira vez</h3>
+                <p>O Windows pode mostrar "O Windows protegeu o seu PC", porque a aplicação não é assinada digitalmente (a assinatura custa centenas de euros por ano). Clique em <b>Mais informações › Executar mesmo assim</b>. Só acontece uma vez.</p>
+            </article>
+            <article>
+                <h3>Mac: a primeira vez</h3>
+                <p>Abra o .dmg e arraste a aplicação para Aplicações. Se o Mac disser que não a consegue abrir, vá a <b>Definições do Sistema › Privacidade e segurança</b> e clique em <b>Abrir mesmo assim</b>. Só acontece uma vez.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="wrap">
+        <h2>Privacidade</h2>
+        <p>Não pede conta, não tem publicidade e não envia nada sobre si: só lê os dados públicos do SNS. Os favoritos ficam apenas no seu computador. O código é aberto, para quem quiser verificar.</p>
+    </section>
+
+    <section class="wrap warn">
+        <p><b>Não substitui aconselhamento médico.</b> Antes de ir às urgências, ligue SNS 24 (808 24 24 24). Numa emergência, ligue 112.</p>
+    </section>
+</main>
+
+<footer class="wrap">
+    <p>Urgências Agora — gratuita e de código aberto. Dados: Portal da Transparência do SNS. Não é uma aplicação oficial do SNS.</p>
+    <p><a href="https://github.com/Raidex81/urgencias-agora">Código no GitHub</a> · <a href="https://github.com/Raidex81/urgencias-agora/issues">Encontrou um erro? Diga-me</a></p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

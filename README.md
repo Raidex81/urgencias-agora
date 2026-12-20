@@ -3,6 +3,8 @@
 As urgências dos hospitais públicos de Portugal, antes de sair de casa. Uma aplicação gratuita para
 Windows e Mac.
 
+**👉 Página da aplicação: [raidex81.github.io/urgencias-agora](https://raidex81.github.io/urgencias-agora/)**
+
 ![Urgências Agora: o SNS 24 e o 112 sempre à vista, e cada unidade de saúde com as urgências que tem](screenshots/inicio.jpg)
 
 - **Cada unidade de saúde (ULS)** do SNS com urgência: que urgências tem (geral, pediátrica,
@@ -35,8 +37,9 @@ Não substitui aconselhamento médico.
 - **Windows, na primeira instalação:** o Windows pode mostrar "O Windows protegeu o seu PC", porque a
   aplicação ainda não é assinada digitalmente. Clique em **Mais informações › Executar mesmo assim**.
   Só acontece uma vez.
-- **Mac, na primeira instalação:** abra o `.dmg`, arraste a aplicação para Aplicações e, da primeira
-  vez, **clique com o botão direito › Abrir**.
+- **Mac, na primeira instalação:** abra o `.dmg` e arraste a aplicação para Aplicações. Se o Mac disser
+  que não a consegue abrir, vá a **Definições do Sistema › Privacidade e segurança › Abrir mesmo assim**.
+  Só acontece uma vez.
 - **Atualizações:** no Windows, cada versão nova é transferida em segundo plano e instalada quando
   fecha a aplicação, sem ter de fazer nada (ou logo, com **Atualizar** no aviso). No Mac, um aviso leva à transferência da versão nova.
 
