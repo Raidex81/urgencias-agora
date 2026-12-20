@@ -157,12 +157,12 @@
         const el = $("#foot");
         el.textContent = "";
         const from = data ? (data.from === "online" ? "atualizado agora" : data.from === "saved" ? (data.offline ? "sem internet: cópia guardada" : "cópia de hoje") : "sem internet: cópia que vem com a aplicação") : "";
-        el.append(
+        el.append(...[
             h("p", null, "Fonte: Portal da Transparência do SNS, “Atendimentos por Tipo de Urgência Hospitalar”", data ? ` (dados de ${data.monthLabel}; ${from})` : "", ". Os atendimentos por dia são a média do mês e servem para comparar unidades: não são o tempo de espera de agora."),
             esc ? h("p", null, "Urgências abertas, fechadas ou referenciadas: Escalas de Urgências do SNS (SPMS), atualizadas pelas unidades de saúde",
                 esc.updated ? ` (última atualização às ${new Date(esc.updated).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Lisbon" })}${esc.stale ? "; sem ligação às escalas há algum tempo" : ""})` : "", ".") : null,
             live ? h("p", null, "Tempos de espera: Serviços Partilhados do Ministério da Saúde (SPMS), tempo médio de espera e pessoas à espera por cor da triagem de Manchester, atualizados pelos hospitais. A cor é dada na triagem, no hospital.") : null,
-            h("p", null, "Esta aplicação não substitui aconselhamento médico. Em caso de emergência, ligue 112.", version ? ` · Urgências Agora ${version}` : ""));
+            h("p", null, "Esta aplicação não substitui aconselhamento médico. Em caso de emergência, ligue 112.", version ? ` · Urgências Agora ${version}` : "")].filter(Boolean)); // (no "null" for the lines that don't apply)
     }
 
     // ---- Updates: they install by themselves when the app closes (Mac: a link to the download) ----
