@@ -1,0 +1,16 @@
+/* Urgências Agora (web): the phone's touches on top of the app's own style */
+body.web { -webkit-text-size-adjust: 100%; padding-bottom: env(safe-area-inset-bottom); }
+.web .call a.phone { color: #fff; text-decoration: none; }
+.web-more { margin: 0 auto 32px; font-size: 14px; }
+.web-more a { color: var(--teal-2); }
+@media (max-width: 640px) {
+    .wrap { padding: 0 14px; }
+    .top { padding: 14px 14px 10px; gap: 12px; }
+    .logo { width: 44px; height: 44px; border-radius: 11px; }
+    .brand h1 { font-size: 22px; }
+    .brand p { font-size: 14px; }
+    .call { margin: 0 14px 14px; padding: 12px 14px; gap: 8px; }
+    .call .phone { font-size: 24px; }
+    .sos { display: flex; align-items: baseline; gap: 10px; }
+    .sos .big { display: inline; font-size: 26px; }
+}

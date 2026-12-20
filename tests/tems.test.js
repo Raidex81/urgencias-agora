@@ -87,4 +87,11 @@ assert.strictEqual(shown.services[0].colours[2].wait, "≈ 1 h 20");
 assert.strictEqual(shown.services[0].colours[2].people, 12);
 assert.strictEqual(shown.services[0].emergency, "Urgência Pediátrica");
 assert.strictEqual(shown.services[0].old, false);
+// every hospital of the SNS's official schedules (with its ULS) goes to its own unit
+const e = require("../lib/escalas");
+const outside = { "Hospital de Cascais Dr. José de Almeida": "hospital-de-cascais", "SUB - Hospital São Francisco da Misericórdia de São João da Madeira": "uls-de-entre-douro-e-vouga", "SUB - Hospital São José - Fafe": "uls-do-alto-ave" };
+for (const [h, uls] of require("./fixtures/hospitals.json")) {
+    const want = outside[h] || e.unitFor({ uls, institution: h }, units);
+    assert.strictEqual(t.unitFor({ name: h }, units), want, `${h} (${uls})`);
+}
 console.log("tems: ok");

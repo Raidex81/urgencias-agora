@@ -10,9 +10,10 @@
     if (isPhone) {
         // a computer app: say so, instead of a download a phone can't use
         var b = document.getElementById("main-download");
-        b.href = "#transferir"; b.textContent = "Para computador: Windows e Mac";
-        document.getElementById("main-note").textContent = "É uma aplicação para computador. Abra esta página no computador para a instalar.";
-        document.querySelector(".cta .ghost").remove();
+        // on a phone: the web version, straight away
+        b.href = "app/"; b.textContent = "Abrir a aplicação";
+        document.getElementById("main-note").textContent = "Funciona no browser do telemóvel. Para a ter no ecrã principal: menu do browser › Adicionar ao ecrã principal.";
+        const g = document.getElementById("open-web"); g.href = "#transferir"; g.textContent = "Versão para computador";
     }
     if (mine) document.getElementById(mine).classList.add("mine");
 

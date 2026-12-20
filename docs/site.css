@@ -61,3 +61,4 @@ footer p { margin: 0 0 6px; }
     .sns .em { padding-left: 0; border-left: 0; text-align: left; }
     .lead { font-size: 18px; }
 }
+.grid article.new { border-color: var(--teal); background: var(--teal-soft); }

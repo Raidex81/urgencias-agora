@@ -6,7 +6,9 @@
 // kept for when there's no internet; a copy ships with the app. The live waiting
 // times by triage colour come from SPMS's official interface (TEMS), through the
 // app's relay, which holds SPMS's credentials (lib/tems.js). Until SPMS gives them,
-// the relay says so and "Tempos agora" opens the official page.
+// the relay says so and "Tempos agora" opens the official page. Which emergency services are
+// open, closed or only for INEM referrals, today and in the next days, come from the SNS's
+// official schedules ("Escalas de Urgências"), through a second relay (lib/escalas.js).
 //
 // It updates itself from its GitHub releases (you choose when to install).
 "use strict";
@@ -17,10 +19,13 @@ const path = require("path");
 const fs = require("fs");
 const data = require("./lib/data");
 const tems = require("./lib/tems");
+const escalas = require("./lib/escalas");
 
 const OFFICIAL = "https://tempos.min-saude.pt/urgencia";
 // The relay for SPMS's live waiting times (supabase/functions/urgencias-tems in this repository)
 const LIVE = "https://hblndwtdksnxlzlhiqir.supabase.co/functions/v1/urgencias-tems";
+// The relay for the SNS's official emergency schedules (supabase/functions/urgencias-escalas)
+const ESCALAS = "https://hblndwtdksnxlzlhiqir.supabase.co/functions/v1/urgencias-escalas";
 let win = null;
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -95,6 +100,21 @@ handle("ua-live", async () => {
         live = { at: Date.now() - 3 * 60e3, v: null }; // no answer: try again in a minute
     }
     return live.v;
+});
+
+// ---- The official schedules: open, closed or only for INEM referrals, now and in the next days ----
+// (read again every 4 minutes at most; never kept on disk: an old schedule could send someone to a closed door)
+let esc = { at: 0, raw: null };
+handle("ua-escalas", async () => {
+    if (Date.now() - esc.at > 4 * 60e3) {
+        try { esc = { at: Date.now(), raw: escalas.parse(await getJson(ESCALAS, 20000)) }; }
+        catch (e) { esc = { at: Date.now() - 3 * 60e3, raw: esc.raw && Date.now() - esc.at < 3600e3 ? esc.raw : null }; }
+    }
+    if (!esc.raw) return null;
+    const { list } = await unitList();
+    const v = escalas.forUnits(esc.raw, list);
+    if (v.unmatched.length) console.log("[escalas] with no unit:", v.unmatched.join("; "));
+    return v;
 });
 
 // ---- Favourites and choices --------------------------------------------------------------

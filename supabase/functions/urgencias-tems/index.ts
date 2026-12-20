@@ -95,12 +95,15 @@ async function build(): Promise<Record<string, unknown>> {
     return { ok: true, configured: true, at: new Date().toISOString(), institutions: out };
 }
 
+// the app's web version (raidex81.github.io) reads it from the browser: public data, GET only
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Max-Age": "86400" };
 const reply = (body: unknown, status = 200, maxAge = 120) => new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${maxAge}`, "X-Content-Type-Options": "nosniff" }
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${maxAge}`, "X-Content-Type-Options": "nosniff" }
 });
 
 Deno.serve(async (req: Request) => {
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method !== "GET") return reply({ ok: false, error: "GET only" }, 405, 0);
     if (!ID) return reply({ ok: true, configured: false }, 200, 600);
     if (cache && Date.now() - cache.at < FRESH) return reply(cache.body);

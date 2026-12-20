@@ -1,12 +1,15 @@
 # Urgências Agora
 
 As urgências dos hospitais públicos de Portugal, antes de sair de casa. Uma aplicação gratuita para
-Windows e Mac.
+o telemóvel (no browser) e para Windows e Mac.
 
 **👉 Página da aplicação: [raidex81.github.io/urgencias-agora](https://raidex81.github.io/urgencias-agora/)**
 
 ![Urgências Agora: o SNS 24 e o 112 sempre à vista, e cada unidade de saúde com as urgências que tem](screenshots/inicio.jpg)
 
+- **Abertas, fechadas ou referenciadas, agora:** segundo as Escalas de Urgências do SNS, cada urgência
+  de cada hospital está aberta, aberta com contacto prévio com o SNS 24, só para doentes enviados pelo
+  INEM, ou fechada — com o horário e o que muda ao longo do dia e nos próximos 6 dias.
 - **Cada unidade de saúde (ULS)** do SNS com urgência: que urgências tem (geral, pediátrica,
   obstétrica), a região, e quanto é procurada (atendimentos por dia, em média, no último mês publicado).
 - **Tempos de espera em direto** (quando a SPMS der o acesso): em cada unidade, os seus hospitais, com a
@@ -22,6 +25,12 @@ Funciona sem internet com a última cópia dos dados que guardou (e com a que ve
 Não substitui aconselhamento médico.
 
 ![As unidades da região de Lisboa e Vale do Tejo, com os atendimentos por dia](screenshots/lisboa.jpg)
+
+## No telemóvel
+
+Abra **[raidex81.github.io/urgencias-agora/app](https://raidex81.github.io/urgencias-agora/app/)** e, no
+menu do browser, escolha **Adicionar ao ecrã principal**. É a mesma aplicação (os mesmos ficheiros
+`src/` e `lib/`), montada em `docs/app` por `node scripts/build-web.js`.
 
 ## Download
 
@@ -72,6 +81,13 @@ e guarda no computador os seus favoritos e a última cópia dos dados.
   que as guarda e partilha a mesma resposta com todos durante 5 minutos (`lib/tems.js` liga cada hospital
   à sua unidade). Enquanto a SPMS não der o acesso, o intermediário responde que ainda não está ligado e
   a aplicação continua como antes: **Tempos agora** abre a página oficial.
+
+- **Urgências abertas, fechadas ou referenciadas:** as Escalas de Urgências do SNS, que a SPMS publica
+  em [sns.gov.pt/servicos-de-urgencia-sns](https://www.sns.gov.pt/servicos-de-urgencia-sns/) a partir do
+  que as unidades de saúde registam. Não há um conjunto de dados aberto com elas, por isso um
+  intermediário (`supabase/functions/urgencias-escalas`) lê os dados públicos dessa página no máximo a
+  cada 10 minutos e todas as cópias da aplicação partilham essa leitura (`lib/escalas.js` liga cada
+  hospital à sua unidade e calcula o estado à hora de Portugal).
 
 ## Publicar uma versão
 

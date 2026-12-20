@@ -105,3 +105,31 @@ button { font: inherit; }
 .tc small { font-size: 11px; opacity: .92; white-space: nowrap; }
 .tc.red { background: #d33a2c; } .tc.orange { background: #e8730c; } .tc.yellow { background: #f2c200; color: #3a2f00; }
 .tc.green { background: #2f9e55; } .tc.blue { background: #2b6cb0; } .tc.grey { background: #7d8886; }
+
+/* the official schedules: open, call SNS 24 first, only INEM referrals, closed */
+.svc.st-call { background: #fff4dc; color: #8a5a00; }
+.svc.st-ref, .svc.st-closed { background: var(--red-soft); color: var(--hi); text-decoration: line-through; }
+.svc.st-ref { text-decoration: none; }
+.svc.st-off { background: #f1f3f3; color: #8b9593; }
+.esc { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfc; }
+.esc.esc-warn { border-color: #f1c7c2; background: #fffafa; }
+.esc-title { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--teal-2); }
+.ehosp { display: grid; gap: 3px; }
+.ehosp + .ehosp { padding-top: 6px; border-top: 1px dashed var(--line); }
+.ehosp-name { font-size: 13px; }
+.esvc { display: grid; grid-template-columns: 16px minmax(84px, 40%) 1fr; gap: 6px; align-items: baseline; font-size: 13.5px; }
+.esvc .dot { font-size: 11px; text-align: center; }
+.esvc .etype { color: var(--ink-2); }
+.esvc .estate { font-weight: 600; }
+.esvc .estate small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.esvc.st-open .dot, .esvc.st-open .estate { color: var(--lo); }
+.esvc.st-open .estate { font-weight: 500; }
+.esvc.st-call .dot, .esvc.st-call .estate { color: #8a5a00; }
+.esvc.st-ref .dot, .esvc.st-ref .estate, .esvc.st-closed .dot, .esvc.st-closed .estate { color: var(--hi); }
+.esvc.st-off .dot, .esvc.st-off .estate { color: var(--muted); }
+.ahead { display: grid; gap: 2px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; }
+.ahead p { margin: 0; color: var(--ink-2); }
+.ahead p.st-closed, .ahead p.st-ref { color: var(--hi); }
+.ahead .day { display: inline-block; min-width: 72px; font-weight: 600; }
+.small { font-size: 12.5px; margin: 0; }
+.alert { margin: 0 0 16px; padding: 12px 16px; border-left: 4px solid var(--red); background: var(--red-soft); border-radius: 10px; color: var(--ink); }
