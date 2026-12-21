@@ -1,7 +1,7 @@
 // Urgências Agora (web): keeps the page's own files, so it opens without internet.
 // The data never comes from here: the page asks the SNS and the relays itself, and keeps its own copy.
 "use strict";
-const CACHE = "ua-web-3a8be6b284e6";
+const CACHE = "ua-web-2c4ca88ac249";
 const FILES = ["./", "index.html", "web.css", "web.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
     "src/style.css", "src/app.js", "src/icon-128.png", "lib/data.js", "lib/tems.js", "lib/escalas.js", "data/snapshot.json"];
 

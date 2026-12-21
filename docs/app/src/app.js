@@ -2,7 +2,7 @@
 // region, with favourites first; how busy each one is (from the SNS's open data);
 // which services are open, closed or only for INEM referrals, now and in the next days (the SNS's
 // official schedules); the live waiting times by triage colour (SPMS), when the relay has them;
-// "Tempos agora" for the official page; and the update banner.
+// "Tempos de espera" for the official page; and the update banner.
 "use strict";
 (function () {
     const api = window.ua;
@@ -26,7 +26,7 @@
     const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
     const STAR = "★", STAR_OFF = "☆";
 
-    let prefs = {}, data = null, live = null, esc = null, opened = new Set(), query = "", region = "Todas", onlyFav = false, sort = "name";
+    let prefs = {}, data = null, live = null, esc = null, opened = new Set(), details = new Set(), query = "", region = "Todas", onlyFav = false, sort = "name";
     const setPref = (key, value) => { prefs[key] = value; api.invoke("ua-prefs-set", { key, value }); };
     const favs = () => new Set(prefs.favourites || []);
 
@@ -71,8 +71,7 @@
                 sv.today.length === 1 ? h("small.ehours", null, `Hoje: ${sv.today[0].hours}`)
                     : h("span.eday", null, ...sv.today.map((x) => h(`small.ehours.st-${x.key}${x.now ? ".now" : ""}`, null, `${x.hours}: ${x.label}`))),
                 ...sv.notes.map((n) => h("small.ehours", null, `${n.note}: ${n.hours.join(", ")}`))));
-        return h(`div.esc${["ref", "closed", "off"].includes(e.worst) ? ".esc-warn" : ""}`, null,
-            h("p.esc-title", null, "Agora, segundo as escalas do SNS"),
+        return h("div.esc", null,
             ...shown.map((x) => h("div.ehosp", null, e.hospitals.length > 1 ? h("b.ehosp-name", null, x.name) : null, ...x.services.map(svc))),
             rest || all ? h("button.more", { type: "button", onclick: () => { if (all) opened.delete(u.id); else opened.add(u.id); paint(); } },
                 all ? "Mostrar menos" : `Mostrar ${rest === 1 ? "a outra urgência" : `as outras ${rest} urgências`} da unidade (${rest === 1 ? "aberta" : "abertas"})`) : null,
@@ -80,6 +79,44 @@
                 ...e.ahead.slice(0, 5).map((a) => h(`p.st-${a.key}`, null, h("span.day", null, a.day), ` ${a.type}${e.hospitals.length > 1 ? ` (${a.hospital})` : ""}: ${lower(a.label)}${a.hours ? ` (${a.hours})` : ""}`)),
                 e.ahead.length > 5 ? h("p.muted.small", null, `e mais ${e.ahead.length - 5}`) : null) : null);
     }
+    // ---- The three kinds of emergency service, each on one line, in plain words ----
+    const ICON = { open: "✓", call: "☎", ref: "!", closed: "✕", off: "✕", none: "–", has: "✓" };
+    function rows(u) {
+        const e = esc && esc.byUnit && esc.byUnit[u.id];
+        const out = [];
+        for (const s of ["Geral", "Pediátrica", "Obstétrica"]) {
+            let key, text, more = "";
+            if (e) {
+                const k = e.kinds[s];
+                if (!k && !u.services.includes(s)) continue;
+                if (!k) { key = "none"; text = "Não funciona hoje"; }
+                else {
+                    key = k.key; text = k.label;
+                    if (k.opens) more = `Abre às ${k.opens}`;
+                    else if (k.until && k.key !== "open") more = `Até às ${k.until}`;
+                    if (k.note) more = more ? `${more} · ${k.note}` : k.note;
+                }
+            } else {
+                if (!u.services.includes(s)) continue;
+                key = "has"; text = "Tem urgência";
+            }
+            out.push(h(`div.krow.k-${key}`, null,
+                h("span.kicon", { "aria-hidden": "true" }, ICON[key]),
+                h("span.kname", null, s),
+                h("span.kstate", null, text, more ? h("small", null, more) : null)));
+        }
+        return out.length ? h("div.krows", null, ...out) : null;
+    }
+    // the next days: closures and INEM-only, days together
+    function soonBlock(u) {
+        const e = esc && esc.byUnit && esc.byUnit[u.id];
+        if (!e || !e.soon || !e.soon.length) return null;
+        const many = e.hospitals.length > 1;
+        return h("div.soon", null, h("b", null, "Próximos dias"),
+            ...e.soon.slice(0, 3).map((g) => h("p", null, `${g.type}${many ? ` (${g.hospital})` : ""}: ${lower(g.label)}, ${g.when}`)),
+            e.soon.length > 3 ? h("p.muted", null, `e mais ${e.soon.length - 3} (ver horários)`) : null);
+    }
+
     // the kinds of emergency service, with how they are now (when the schedules say)
     function kindChip(u, s) {
         const e = esc && esc.byUnit && esc.byUnit[u.id];
@@ -91,24 +128,30 @@
         return h(`span.svc.st-${k}`, { title: `Urgência ${s.toLowerCase()}: ${tip}` }, s);
     }
 
-    // ---- One unit ----
+    // ---- One unit: name, the three kinds of service now, the next days, how busy, two big buttons ----
     function card(u, max) {
         const fav = favs().has(u.id);
         const share = max ? Math.max(4, Math.round((u.perDay / max) * 100)) : 0;
+        const e = esc && esc.byUnit && esc.byUnit[u.id];
+        const showing = details.has(u.id);
         return h("article.unit", { dataset: { id: u.id } },
             h("div.unit-head", null,
                 h("div", null, h("h3", null, u.name), h("p.muted", null, u.region)),
-                h(`button.star${fav ? ".on" : ""}`, { type: "button", title: fav ? "Tirar dos favoritos" : "Juntar aos favoritos", "aria-pressed": String(fav),
+                h(`button.star${fav ? ".on" : ""}`, { type: "button", title: fav ? "Tirar dos favoritos" : "Juntar aos favoritos", "aria-label": fav ? "Tirar dos favoritos" : "Juntar aos favoritos", "aria-pressed": String(fav),
                     onclick: () => { const f = favs(); if (f.has(u.id)) f.delete(u.id); else f.add(u.id); setPref("favourites", [...f]); paint(); } }, fav ? STAR : STAR_OFF)),
-            h("div.services", null, ...["Geral", "Pediátrica", "Obstétrica"].map((s) => kindChip(u, s))),
-            escBlock(u),
-            h("div.busy", null,
-                h("div.busy-line", null, h("b", null, `≈ ${fmt(u.perDay)}`), h("span", null, " atendimentos por dia"), u.busy ? h(`span.pill.${u.busy === "Muito procurada" ? "hi" : u.busy === "Procurada" ? "mid" : "lo"}`, null, u.busy) : null),
-                h("div.bar", { title: `Em ${data.monthLabel}: ${fmt(u.visits.total)} atendimentos${u.estimated ? " (média dos meses do ano)" : ""}` }, h("i", { style: `width:${share}%` }))),
+            rows(u),
+            soonBlock(u),
+            e ? h("button.toggle", { type: "button", "aria-expanded": String(showing), onclick: () => { if (showing) details.delete(u.id); else details.add(u.id); paint(); } },
+                showing ? "Esconder horários ▴" : "Ver horários de hoje ▾") : null,
+            showing ? escBlock(u) : null,
+            h("div.busy", { title: `Em ${data.monthLabel}: ${fmt(u.visits.total)} atendimentos${u.estimated ? " (média dos meses do ano)" : ""}` },
+                h("div.busy-line", null, h("span", null, "Movimento: "), h("b", null, `≈ ${fmt(u.perDay)} por dia`),
+                    u.busy ? h(`span.pill.${u.busy === "Muito procurada" ? "hi" : u.busy === "Procurada" ? "mid" : "lo"}`, null, u.busy) : null),
+                h("div.bar", null, h("i", { style: `width:${share}%` }))),
             liveBlock(u),
             h("div.actions", null,
                 h("button.btn.primary", { type: "button", title: "Abre a página oficial do SNS com os tempos de espera em direto",
-                    onclick: () => { api.invoke("ua-official", u.name); toast(`Página oficial aberta. "${u.name}" está copiado: cole-o na pesquisa da página.`); } }, "Tempos agora"),
+                    onclick: () => { api.invoke("ua-official", u.name); toast(`Página oficial aberta. "${u.name}" está copiado: cole-o na pesquisa da página.`); } }, "Tempos de espera"),
                 h("button.btn", { type: "button", onclick: () => api.invoke("ua-open", u.maps) }, "Como chegar")));
     }
 
@@ -144,8 +187,8 @@
 
         // live data: not yet (until SPMS gives access)
         if (!live && !prefs.liveNoteSeen) root.append(h("aside.note", null,
-            h("div", null, h("b", null, "Os tempos de espera em direto chegam numa próxima versão."),
-                h("p", null, "Estamos a pedir aos Serviços Partilhados do Ministério da Saúde (SPMS) acesso aos dados oficiais. Até lá, “Tempos agora” abre a página oficial do SNS e copia o nome da unidade: basta colá-lo na pesquisa da página. O resto vem dos dados abertos do SNS: que urgências cada unidade tem e quanto é procurada.")),
+            h("div", null, h("b", null, "Tempos de espera em direto: em breve, dentro da aplicação."),
+                h("p", null, "Até lá, o botão “Tempos de espera” abre a página oficial do SNS e copia o nome da unidade: é só colá-lo na pesquisa dessa página.")),
             h("button.btn", { type: "button", onclick: () => { setPref("liveNoteSeen", true); paint(); } }, "Percebi")));
 
         if (!list.length) { root.append(h("p.muted.empty", null, onlyFav && !f.size ? "Ainda não tem favoritos: toque na estrela de uma unidade." : "Nenhuma unidade corresponde à pesquisa.")); return; }

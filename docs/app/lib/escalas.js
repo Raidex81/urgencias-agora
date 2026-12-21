@@ -22,6 +22,8 @@
     const SHORT = { open: "aberta", call: "aberta, ligue antes ao SNS 24", ref: "só doentes enviados pelo INEM", closed: "fechada" };
     // "00:00 - 24:00" -> "24 horas"; "-" -> "todo o dia"
     const hoursText = (h) => (h === "00:00 - 24:00" ? "24 horas" : h === "-" || !h ? "todo o dia" : h);
+    // what a kind's line says, for everyone at a glance
+    const ROW = { open: "Aberta", call: "Aberta: ligue antes ao SNS 24", ref: "Só doentes enviados pelo INEM", closed: "Fechada", off: "Fechada a esta hora" };
     const RANK = { open: 0, call: 1, ref: 2, closed: 3, off: 3 };
     const DOW = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -141,8 +143,9 @@
                 h.services.push({ type: typeLabel(sv.type), kind: kind(sv.type), now: nowState, next: rest, today: day, notes });
                 if (nowState.key === "closed" && today.some((x) => x.state === 2)) summary.closed++;
                 if (nowState.key === "ref") summary.ref++;
+                // each kind (general, paediatric, obstetric) at its best now, in plain words
                 const k = kind(sv.type), cur = u.kinds[k];
-                if (cur === undefined || RANK[nowState.key] < RANK[cur]) u.kinds[k] = nowState.key;
+                if (!cur || RANK[nowState.key] < RANK[cur.key]) u.kinds[k] = { key: nowState.key, label: ROW[nowState.key], until: nowState.until, opens: nowState.key === "off" ? (nowState.label.match(/\d{2}:\d{2}/) || [""])[0] : "", note: nowState.note };
             }
             for (const d of later) {
                 const bad = (sv.days[d] || []).filter((x) => x.state === 2 || x.state === 4);
@@ -157,10 +160,29 @@
             for (const h of u.hospitals) h.services.sort((a, b) => RANK[b.now.key] - RANK[a.now.key] || a.type.localeCompare(b.type, "pt"));
             u.ahead.sort((a, b) => a.date.localeCompare(b.date) || a.hospital.localeCompare(b.hospital, "pt"));
             u.worst = u.hospitals.flatMap((h) => h.services).reduce((w, s) => (RANK[s.now.key] > RANK[w] ? s.now.key : w), "open");
+            u.soon = soon(u.ahead);
         }
         return { byUnit: out, summary, unmatched: [...unmatched], updated: parsed.updated, stale: parsed.stale };
     }
 
-    const api = { parse, hoursOf, hoursText, lisbonNow, dayLabel, typeLabel, kind, unitFor, stateAt, forUnits, STATES };
+    // The next days in a few lines: same service, same state, days together ("qua 23/12 a dom 27/12")
+    function soon(ahead) {
+        const groups = [];
+        for (const a of ahead) {
+            let g = groups.find((x) => x.type === a.type && x.key === a.key && x.hospital === a.hospital);
+            if (!g) groups.push(g = { type: a.type, key: a.key, label: a.label, hospital: a.hospital, dates: [] });
+            if (!g.dates.includes(a.date)) g.dates.push(a.date);
+        }
+        const next = (d) => { const t = new Date(`${d}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
+        for (const g of groups) {
+            const runs = [];
+            for (const d of g.dates.sort()) { const r = runs[runs.length - 1]; if (r && next(r[1]) === d) r[1] = d; else runs.push([d, d]); }
+            g.when = runs.map(([a, b]) => (a === b ? dayLabel(a) : `${dayLabel(a)} a ${dayLabel(b)}`)).join(", ");
+            g.first = g.dates[0];
+        }
+        return groups.sort((a, b) => a.first.localeCompare(b.first));
+    }
+
+    const api = { parse, hoursOf, hoursText, lisbonNow, dayLabel, typeLabel, kind, unitFor, stateAt, forUnits, soon, STATES };
     if (typeof module !== "undefined" && module.exports) module.exports = api; else globalThis.UA_escalas = api;
 })();

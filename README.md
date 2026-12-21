@@ -14,7 +14,7 @@ o telemóvel (no browser) e para Windows e Mac.
   obstétrica), a região, e quanto é procurada (atendimentos por dia, em média, no último mês publicado).
 - **Tempos de espera em direto** (quando a SPMS der o acesso): em cada unidade, os seus hospitais, com a
   espera média e as pessoas à espera por cor da triagem.
-- **Tempos agora**: abre a página oficial do SNS com os tempos de espera em direto e copia o nome da
+- **Tempos de espera**: abre a página oficial do SNS com os tempos de espera em direto e copia o nome da
   unidade, para colar na pesquisa da página.
 - **Favoritos** primeiro, pesquisa, regiões, e ordenar pelas mais ou menos procuradas.
 - **Como chegar**, no mapa.
@@ -61,7 +61,7 @@ menu do browser, escolha **Adicionar ao ecrã principal**. É a mesma aplicaçã
 3. Cada cartão diz que urgências a unidade tem (**geral, pediátrica, obstétrica**; as que não tem
    aparecem riscadas) e quanto é procurada: os atendimentos por dia, em média, no último mês
    publicado, de **Menos procurada** a **Muito procurada**. **Por nome** muda a ordem.
-4. **Tempos agora** abre a página oficial do SNS com os tempos de espera em direto (e copia o nome da
+4. **Tempos de espera** abre a página oficial do SNS com os tempos de espera em direto (e copia o nome da
    unidade, para colar na pesquisa dessa página). **Como chegar** abre o mapa.
 
 ## Privacidade
@@ -80,7 +80,7 @@ e guarda no computador os seus favoritos e a última cópia dos dados.
   uma aplicação pública, por isso ficam num pequeno intermediário (`supabase/functions/urgencias-tems`)
   que as guarda e partilha a mesma resposta com todos durante 5 minutos (`lib/tems.js` liga cada hospital
   à sua unidade). Enquanto a SPMS não der o acesso, o intermediário responde que ainda não está ligado e
-  a aplicação continua como antes: **Tempos agora** abre a página oficial.
+  a aplicação continua como antes: **Tempos de espera** abre a página oficial.
 
 - **Urgências abertas, fechadas ou referenciadas:** as Escalas de Urgências do SNS, que a SPMS publica
   em [sns.gov.pt/servicos-de-urgencia-sns](https://www.sns.gov.pt/servicos-de-urgencia-sns/) a partir do

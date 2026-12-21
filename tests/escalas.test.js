@@ -49,8 +49,12 @@ assert.deepStrictEqual(r.unmatched, []);
 const vfx = r.byUnit["uls-do-estuario-do-tejo"];
 const ped = vfx.hospitals[0].services.find((s) => s.kind === "Pediátrica");
 assert.strictEqual(ped.now.key, "ref", "Vila Franca de Xira's paediatric service: only INEM today");
-assert.strictEqual(vfx.kinds["Pediátrica"], "ref");
-assert.strictEqual(vfx.kinds["Geral"], "open");
+assert.deepStrictEqual(vfx.kinds["Pediátrica"], { key: "ref", label: "Só doentes enviados pelo INEM", until: "", opens: "", note: "" });
+assert.strictEqual(vfx.kinds["Geral"].key, "open");
+assert.strictEqual(vfx.kinds["Geral"].label, "Aberta");
+// the next days, days together
+assert.deepStrictEqual(vfx.soon.map((g) => [g.type, g.key, g.when]), [["Pediátrica", "ref", "seg 21/12 a ter 22/12"]]);
+assert.deepStrictEqual(e.soon([{ date: "2026-12-23", day: "qua 23/12", type: "X", key: "ref", hospital: "H" }, { date: "2026-12-24", type: "X", key: "ref", hospital: "H" }, { date: "2026-12-26", type: "X", key: "ref", hospital: "H" }]).map((g) => g.when), ["qua 23/12 a qui 24/12, sáb 26/12"]);
 assert.strictEqual(vfx.kinds["Obstétrica"], undefined, "no obstetric service in today's schedule");
 assert.strictEqual(vfx.worst, "ref");
 assert.deepStrictEqual(vfx.ahead.map((a) => [a.day, a.type, a.key, a.hours]), [["seg 21/12", "Pediátrica", "ref", "00:00 - 09:00, 20:00 - 24:00"], ["ter 22/12", "Pediátrica", "ref", "00:00 - 09:00, 20:00 - 24:00"]]);
@@ -85,8 +89,10 @@ assert.deepStrictEqual(early.next.map((x) => [x.at, x.key]), [["09:00", "call"]]
 const late = at("2026-12-20T23:00:00Z").byUnit["uls-de-lisboa-ocidental"].hospitals[0].services.find((s) => s.kind === "Pediátrica");
 assert.strictEqual(late.now.key, "off");
 assert.strictEqual(late.now.label, "Sem atendimento a esta hora");
-const before = at("2026-12-20T07:00:00Z").byUnit["uls-de-lisboa-ocidental"].hospitals[0].services.find((s) => s.kind === "Pediátrica");
+const beforeU = at("2026-12-20T07:00:00Z").byUnit["uls-de-lisboa-ocidental"];
+const before = beforeU.hospitals[0].services.find((s) => s.kind === "Pediátrica");
 assert.strictEqual(before.now.label, "Sem atendimento agora: abre às 09:00");
+assert.deepStrictEqual([beforeU.kinds["Pediátrica"].key, beforeU.kinds["Pediátrica"].opens], ["off", "09:00"]);
 
 // a note shown with its slot: the delivery room with no places
 const sm = r.byUnit["uls-de-santa-maria"].hospitals[0].services.find((s) => s.type === "Obstétrica");
