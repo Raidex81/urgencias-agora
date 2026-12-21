@@ -19,10 +19,13 @@ const COPY = [
 
 function files() {
     const out = COPY.map(([from, to]) => ({ to, content: fs.readFileSync(path.join(ROOT, from)) }));
-    // the offline copy is renewed whenever any file changes
+    // the offline copy is renewed whenever any file changes. The name depends only on the files' content
+    // (line endings ignored, so a Windows checkout gives the same name), not on the app's version number:
+    // a version bump alone must not make docs/app look out of date.
     const hash = crypto.createHash("sha256");
-    for (const f of out) hash.update(f.to).update(f.content);
-    const version = `${require(path.join(ROOT, "package.json")).version}-${hash.digest("hex").slice(0, 10)}`;
+    const same = (b) => /\.(png)$/.test(b.to) ? b.content : Buffer.from(b.content.toString("utf8").replace(/\r\n/g, "\n"));
+    for (const f of out) hash.update(f.to).update(same(f));
+    const version = `web-${hash.digest("hex").slice(0, 12)}`;
     out.push({ to: "sw.js", content: Buffer.from(fs.readFileSync(path.join(ROOT, "web", "sw.js"), "utf8").replace("__VERSION__", version)) });
     return out;
 }
