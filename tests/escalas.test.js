@@ -101,4 +101,57 @@ assert.strictEqual(sm.now.note, "Bloco de partos temporariamente sem vagas"); //
 // the unit's hospitals: the main one first (most services), small ones after
 const evora = r.byUnit["uls-do-alentejo-central"].hospitals.map((h) => h.name);
 assert.deepStrictEqual(evora, ["Hospital Espírito Santo - Évora", "SUB de Estremoz"]);
+// ---- Names and structures change: renamed, new, merged, split, moved ----
+const U = (uls, institution = "x") => e.unitFor({ uls, institution }, units);
+// same ULS, written another way
+assert.strictEqual(U("ULS DA LEZÍRIA"), "uls-da-leziria");
+assert.strictEqual(U("Unidade Local de Saúde da Lezíria, E.P.E."), "uls-da-leziria");
+assert.strictEqual(U("ULS de Viseu Dão-Lafões"), "uls-de-dao-lafoes");
+assert.strictEqual(U("ULS  Almada-Seixal"), "uls-de-almada-seixal");
+assert.strictEqual(U("ULS Póvoa de Varzim/Vila do Conde"), "uls-da-povoa-de-varzim-vila-do-conde");
+// a new ULS, or two merged into one: no unit (shown apart), never the nearest name
+assert.strictEqual(U("ULS Lisboa Norte"), null, "not Lisboa Ocidental");
+assert.strictEqual(U("ULS Almada / Seixal / Arco Ribeirinho"), null, "a merger fits two units: none");
+assert.strictEqual(U("ULS Médio"), null, "Médio Ave or Médio Tejo: none");
+// a ULS split in two: each part is still within the unit people know
+assert.strictEqual(U("ULS Algarve Barlavento"), "uls-do-algarve");
+// a hospital moved to another ULS: the official schedule's ULS wins over the hospital table
+assert.strictEqual(U("ULS Lezíria", "SUB - Hospital Nossa Senhora da Graça - Tomar"), "uls-da-leziria");
+// outside any ULS, by the hospital, however it is written
+assert.strictEqual(U("Serviço Não Integrado em ULS", "HOSPITAL DE CASCAIS, PPP"), "hospital-de-cascais");
+assert.strictEqual(U("Serviço não integrado em ULS", "Hospital Novo do Oriente de Lisboa"), null);
+
+// what has no unit is kept, with its state, apart
+const moved = JSON.parse(JSON.stringify(fixture));
+moved.services.push({ uls: "ULS Lisboa Norte", institution: "Hospital Novo", region: "", type: "Urgência Geral", days: { "2026-12-20": [["00:00 - 24:00", 2, ""]] } });
+const rm = e.forUnits(e.parse(moved), units, Date.parse("2026-12-20T15:00:00Z"), Date.parse("2026-12-20T14:58:00Z"));
+assert.deepStrictEqual(rm.unmatched, ["ULS Lisboa Norte"]);
+assert.deepStrictEqual(rm.others.map((o) => [o.institution, o.type, o.key]), [["Hospital Novo", "Geral", "closed"]]);
+
+// ---- Freshness: a schedule that may be old never looks like today's ----
+const T = (iso) => Date.parse(iso);
+const ok = e.forUnits(p, units, T("2026-12-20T20:30:00Z"), T("2026-12-20T20:28:00Z"));
+assert.strictEqual(ok.fresh.current, true);
+assert.strictEqual(ok.fresh.updated, "hoje às 19:50");
+assert.strictEqual(ok.fresh.ago, "há 40 min");
+assert.strictEqual(ok.byUnit["uls-do-estuario-do-tejo"].kinds["Pediátrica"].key, "ref");
+const notCurrent = (r, why) => {
+    assert.strictEqual(r.fresh.current, false);
+    assert.ok(r.fresh.reasons.some((x) => x.includes(why)), `${why}: ${r.fresh.reasons}`);
+    assert.strictEqual(r.stale, true);
+    for (const u of Object.values(r.byUnit)) for (const k of Object.values(u.kinds)) assert.strictEqual(k.key, "unknown", "no confirmed state");
+    assert.deepStrictEqual([r.summary.closed, r.summary.ref], [0, 0], "no count of closures");
+    assert.deepStrictEqual(r.others, []);
+};
+// the SNS hasn't refreshed them for over 3 hours
+notCurrent(e.forUnits(p, units, T("2026-12-20T23:30:00Z"), T("2026-12-20T23:29:00Z")), "não são atualizadas desde hoje às 19:50");
+// the app couldn't read them for 30 minutes
+notCurrent(e.forUnits(p, units, T("2026-12-20T20:40:00Z"), T("2026-12-20T20:10:00Z")), "não as consegue ler desde hoje às 20:10");
+// the relay could only give its old copy
+notCurrent(e.forUnits({ ...p, stale: true }, units, T("2026-12-20T20:30:00Z"), T("2026-12-20T20:29:00Z")), "não respondeu");
+// the next morning, an old answer: updated yesterday and not covering today... (days 20-22 here: use the 23rd)
+notCurrent(e.forUnits(p, units, T("2026-12-23T09:00:00Z"), T("2026-12-23T08:59:00Z")), "não incluem o dia de hoje");
+assert.strictEqual(e.freshness(p, T("2026-12-21T09:00:00Z"), T("2026-12-21T09:00:00Z")).updated, "ontem às 19:50");
+// none at all
+assert.strictEqual(e.forUnits(null, units).fresh.current, false);
 console.log("escalas: ok");

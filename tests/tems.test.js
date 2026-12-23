@@ -94,4 +94,8 @@ for (const [h, uls] of require("./fixtures/hospitals.json")) {
     const want = outside[h] || e.unitFor({ uls, institution: h }, units);
     assert.strictEqual(t.unitFor({ name: h }, units), want, `${h} (${uls})`);
 }
+// hospital names written another way still go home; unknown ones go nowhere (never a namesake)
+for (const [name, want] of [["HOSPITAL DISTRITAL DE SANTARÉM, EPE", "uls-da-leziria"], ["H. Garcia de Orta", "uls-de-almada-seixal"], ["Hospital  Pedro   Hispano", "uls-de-matosinhos"],
+    ["Hospital de Vila Nova de Foz Côa", "uls-da-guarda"], ["Hospital Novo do Oriente de Lisboa", null], ["Hospital Vila Nova", null], ["Hospital Lisboa", null]])
+    assert.strictEqual(t.unitFor({ name }, units), want, name);
 console.log("tems: ok");

@@ -24,13 +24,13 @@
     const hoursText = (h) => (h === "00:00 - 24:00" ? "24 horas" : h === "-" || !h ? "todo o dia" : h);
     // what a kind's line says, for everyone at a glance
     const ROW = { open: "Aberta", call: "Aberta: ligue antes ao SNS 24", ref: "Só doentes enviados pelo INEM", closed: "Fechada", off: "Fechada a esta hora" };
-    const RANK = { open: 0, call: 1, ref: 2, closed: 3, off: 3 };
+    const RANK = { open: 0, call: 1, ref: 2, closed: 3, off: 3, unknown: 4 };
     const DOW = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
     const text = (v, max = 160) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
     const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const STOP = new Set(["uls", "de", "da", "do", "das", "dos", "e", "regiao", "unidade", "local", "saude"]);
-    const words = (s) => norm(s).split(" ").filter((w) => w && !STOP.has(w));
+    const STOP = new Set(["uls", "de", "da", "do", "das", "dos", "e", "regiao", "unidade", "local", "saude", "epe", "ppp"]);
+    const words = (s) => norm(s).replace(/\b(e p e|p p p)\b/g, " ").split(" ").filter((w) => w.length > 1 && !STOP.has(w));
 
     // The relay's answer -> { at, updated, stale, days, services } (null if not usable)
     function parse(json) {
@@ -83,15 +83,18 @@
     const kind = (t) => (/pedi/i.test(t) ? "Pediátrica" : /obst|gine/i.test(t) ? "Obstétrica" : "Geral");
 
     // Which of the app's units a service belongs to (its id), or null
+    // Names change (accents, "ULS de", "Unidade Local de Saúde", "/" or "-"), and so does the map of
+    // ULS (new ones, merged, split). A unit fits a ULS only if one name holds every word of the other,
+    // and only one unit fits: anything else is no unit (shown apart), never a near-namesake.
     function unitFor(sv, units) {
-        if (/n[aã]o integrado/i.test(sv.uls) || !sv.uls) return tems ? tems.unitFor({ name: sv.institution }, units) : null;
+        if (/n[aã]o integrad/i.test(sv.uls) || !norm(sv.uls)) return tems ? tems.unitFor({ name: sv.institution }, units) : null;
         const uw = words(sv.uls);
-        let best = null, score = 0, tie = false;
-        for (const u of units) {
-            const s = words(u.name).filter((w) => uw.includes(w)).length;
-            if (s > score) { best = u; score = s; tie = false; } else if (s && s === score) tie = true;
-        }
-        return best && !tie ? best.id : null;
+        if (!uw.length) return null;
+        const fits = units.filter((u) => {
+            const w = words(u.name);
+            return w.length && (uw.every((x) => w.includes(x)) || w.every((x) => uw.includes(x)));
+        });
+        return fits.length === 1 ? fits[0].id : null;
     }
 
     // Back-to-back slots in the same state are one period (they often differ only by a note)
@@ -115,16 +118,52 @@
         return { key: "off", label: next ? `Sem atendimento agora: abre às ${clock(next.from)}` : "Sem atendimento a esta hora", hours: slots.map((x) => x.hours).join(", "), note: "", until: "" };
     }
 
+    // How fresh the schedules are, in words, and whether they can still be shown as "now".
+    // Not current when: the relay says its copy is old; the SNS hasn't refreshed them for 3 hours;
+    // the app hasn't managed to read them for 20 minutes; or they don't cover today.
+    const LIMITS = { updatedMin: 180, fetchedMin: 20 };
+    function freshness(parsed, now = Date.now(), fetchedAt = now) {
+        const { date } = lisbonNow(now);
+        const t = Date.parse(parsed && parsed.updated);
+        const when = (ms) => {
+            if (!Number.isFinite(ms)) return "";
+            const p = lisbonNow(ms), hm = clock(p.min);
+            if (p.date === date) return `hoje às ${hm}`;
+            const y = lisbonNow(now - 864e5).date;
+            return p.date === y ? `ontem às ${hm}` : `${dayLabel(p.date)} às ${hm}`;
+        };
+        const ageMin = Number.isFinite(t) ? Math.max(0, Math.round((now - t) / 60e3)) : null;
+        const reasons = [];
+        if (!parsed) reasons.push("as escalas do SNS não estão disponíveis");
+        else {
+            if (parsed.stale) reasons.push("o serviço das escalas não respondeu");
+            if (ageMin === null) reasons.push("não se sabe quando foram atualizadas");
+            else if (ageMin > LIMITS.updatedMin) reasons.push(`não são atualizadas desde ${when(t)}`);
+            if (now - fetchedAt > LIMITS.fetchedMin * 60e3) reasons.push(`a aplicação não as consegue ler desde ${when(fetchedAt)}`);
+            if (!parsed.days.includes(date)) reasons.push("não incluem o dia de hoje");
+        }
+        return { current: !reasons.length, reasons, updated: when(t), ageMin, fetched: when(fetchedAt) };
+    }
+    const ago = (m) => (m === null ? "" : m < 1 ? "agora mesmo" : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}` : `há ${Math.floor(m / 1440)} dia${m >= 2880 ? "s" : ""}`);
+
     // Everything the page shows, by unit: { byUnit: { id: {...} }, summary, unmatched, updated, stale }
-    function forUnits(parsed, units, now = Date.now()) {
-        const out = {}, unmatched = new Set();
+    function forUnits(parsed, units, now = Date.now(), fetchedAt = now) {
+        const out = {}, unmatched = new Set(), others = [];
         const summary = { closed: 0, ref: 0 };
-        if (!parsed) return { byUnit: out, summary, unmatched: [], updated: "", stale: false };
+        const fresh = freshness(parsed, now, fetchedAt);
+        fresh.ago = ago(fresh.ageMin);
+        if (!parsed) return { byUnit: out, summary, unmatched: [], others, fresh, updated: "", stale: true };
         const { date, min } = lisbonNow(now);
         const later = parsed.days.filter((d) => d > date);
         for (const sv of parsed.services) {
             const id = unitFor(sv, units || []);
-            if (!id) { unmatched.add(sv.uls || sv.institution); continue; }
+            if (!id) {
+                // no unit for it (a new or renamed hospital or ULS): still shown, apart, never dropped
+                unmatched.add(sv.uls || sv.institution);
+                const t = sv.days[date];
+                if (t) { const st = stateAt(t, min); others.push({ uls: sv.uls, institution: sv.institution, type: typeLabel(sv.type), key: st.key, label: st.label, hours: t.map((x) => hoursText(x.hours)).join(", ") }); }
+                continue;
+            }
             const u = out[id] = out[id] || { hospitals: [], ahead: [], kinds: {} };
             let h = u.hospitals.find((x) => x.name === sv.institution);
             if (!h) u.hospitals.push(h = { name: sv.institution, services: [] });
@@ -161,8 +200,12 @@
             u.ahead.sort((a, b) => a.date.localeCompare(b.date) || a.hospital.localeCompare(b.hospital, "pt"));
             u.worst = u.hospitals.flatMap((h) => h.services).reduce((w, s) => (RANK[s.now.key] > RANK[w] ? s.now.key : w), "open");
             u.soon = soon(u.ahead);
+            // not current: nothing may look confirmed — every kind "to confirm", the old schedule only in the details
+            if (!fresh.current) for (const k of Object.keys(u.kinds)) u.kinds[k] = { key: "unknown", label: "Por confirmar: ligue SNS 24", until: "", opens: "", note: "" };
         }
-        return { byUnit: out, summary, unmatched: [...unmatched], updated: parsed.updated, stale: parsed.stale };
+        if (!fresh.current) { summary.closed = 0; summary.ref = 0; }
+        others.sort((a, b) => RANK[b.key] - RANK[a.key] || a.institution.localeCompare(b.institution, "pt"));
+        return { byUnit: out, summary, unmatched: [...unmatched], others: fresh.current ? others : [], fresh, updated: parsed.updated, stale: !fresh.current };
     }
 
     // The next days in a few lines: same service, same state, days together ("qua 23/12 a dom 27/12")
@@ -183,6 +226,6 @@
         return groups.sort((a, b) => a.first.localeCompare(b.first));
     }
 
-    const api = { parse, hoursOf, hoursText, lisbonNow, dayLabel, typeLabel, kind, unitFor, stateAt, forUnits, soon, STATES };
+    const api = { parse, hoursOf, hoursText, lisbonNow, dayLabel, typeLabel, kind, unitFor, stateAt, forUnits, soon, freshness, LIMITS, STATES };
     if (typeof module !== "undefined" && module.exports) module.exports = api; else globalThis.UA_escalas = api;
 })();

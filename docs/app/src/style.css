@@ -171,3 +171,21 @@ button { font: inherit; }
 .actions .btn { flex: 1; padding: 12px 8px; font-size: 15.5px; border-radius: 12px; text-align: center; white-space: nowrap; }
 .star { width: 42px; height: 42px; font-size: 22px; }
 @media (max-width: 420px) { .krow { grid-template-columns: 28px 84px 1fr; font-size: 15px; padding: 8px 10px; } }
+
+/* about this information: always on screen */
+.info { display: grid; gap: 4px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 14.5px; }
+.info p { margin: 0; color: var(--ink-2); }
+.info b { color: var(--ink); }
+.info .ok b { color: var(--lo); }
+.info .bad { padding: 6px 10px; border-radius: 8px; background: #fdeceb; color: #a12f23; }
+.info .bad b { color: #a12f23; }
+.info .warn { margin-top: 4px; font-weight: 600; color: var(--ink); }
+/* when the schedule is from, on each card; "to confirm" in red */
+.kwhen { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.kwhen.bad { color: #a12f23; font-weight: 600; }
+.krow.k-unknown { background: #f1f3f3; }
+.krow.k-unknown .kicon { background: #6b7a77; }
+.krow.k-unknown .kstate { color: #3f4f4c; }
+.esc.esc-old { border-color: #f1c7c2; background: #fffafa; }
+.esc.esc-old .esvc { opacity: .7; }
+.others { display: grid; gap: 6px; max-width: 760px; }

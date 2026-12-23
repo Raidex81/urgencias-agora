@@ -44,7 +44,7 @@
         return { v, list: listCache };
     }
 
-    let live = { at: 0, v: null }, esc = { at: 0, raw: null };
+    let live = { at: 0, v: { state: "pending" } }, esc = { tried: 0, okAt: 0, raw: null };
     const handlers = {
         "ua-data": async (q = {}) => {
             const { v, list } = await unitList({ fresh: !!(q && q.fresh) });
@@ -53,26 +53,36 @@
         },
         "ua-live": async () => {
             if (Date.now() - live.at < 4 * 60e3) return live.v;
-            let v = null;
+            let v;
             try {
-                const parsed = T.parse(await getJson(LIVE));
-                if (parsed) {
+                const json = await getJson(LIVE);
+                const parsed = T.parse(json);
+                if (json && json.ok === true && json.configured === false) v = { state: "pending" };
+                else if (!parsed) v = { state: "down" };
+                else {
                     const list = listCache || (await unitList()).list;
                     const m = T.byUnit(parsed, list);
-                    v = { at: parsed.at, byUnit: Object.fromEntries(Object.entries(m.byUnit).map(([id, l]) => [id, l.map((i) => T.display(i))])) };
+                    v = { state: "ok", at: parsed.at, byUnit: Object.fromEntries(Object.entries(m.byUnit).map(([id, l]) => [id, l.map((i) => T.display(i))])) };
                 }
                 live = { at: Date.now(), v };
-            } catch (e) { live = { at: Date.now() - 3 * 60e3, v: null }; }
+            } catch (e) { live = { at: Date.now() - 3 * 60e3, v: { state: "down" } }; }
             return live.v;
         },
+        // an older copy is kept for a while only to be shown as "to confirm" (lib/escalas.js decides)
         "ua-escalas": async () => {
-            if (Date.now() - esc.at > 4 * 60e3) {
-                try { esc = { at: Date.now(), raw: E.parse(await getJson(ESCALAS, 20000)) }; }
-                catch (e) { esc = { at: Date.now() - 3 * 60e3, raw: esc.raw && Date.now() - esc.at < 3600e3 ? esc.raw : null }; }
+            if (Date.now() - esc.tried > 4 * 60e3) {
+                esc.tried = Date.now();
+                try {
+                    const raw = E.parse(await getJson(ESCALAS, 20000));
+                    if (!raw) throw new Error("no schedules");
+                    esc = { tried: Date.now(), okAt: Date.now(), raw };
+                } catch (e) {
+                    esc.tried = Date.now() - 3 * 60e3;
+                    if (Date.now() - esc.okAt > 6 * 3600e3) esc.raw = null;
+                }
             }
-            if (!esc.raw) return null;
             const list = listCache || (await unitList()).list;
-            return E.forUnits(esc.raw, list);
+            return E.forUnits(esc.raw, list, Date.now(), esc.okAt || Date.now());
         },
         "ua-prefs-get": () => store.get("prefs", {}),
         "ua-prefs-set": ({ key, value } = {}) => {

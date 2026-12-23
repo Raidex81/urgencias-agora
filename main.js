@@ -82,37 +82,48 @@ handle("ua-data", async (event, q = {}) => {
 });
 
 // ---- The live waiting times: from the relay, at most every 4 minutes; never kept on disk ----
-// (an old copy of a waiting time would be worse than none)
-let live = { at: 0, v: null };
+// (an old copy of a waiting time would be worse than none). The page is told which case it is:
+// "pending" (SPMS hasn't given access yet), "down" (no answer now) or "ok" with the times.
+let live = { at: 0, v: { state: "pending" } };
 handle("ua-live", async () => {
     if (Date.now() - live.at < 4 * 60e3) return live.v;
-    let v = null;
+    let v;
     try {
-        const parsed = tems.parse(await getJson(LIVE, 15000));
-        if (parsed) {
+        const json = await getJson(LIVE, 15000);
+        const parsed = tems.parse(json);
+        if (json && json.ok === true && json.configured === false) v = { state: "pending" };
+        else if (!parsed) v = { state: "down" };
+        else {
             const { list } = await unitList();
             const m = tems.byUnit(parsed, list);
             if (m.unmatched.length) console.log("[live] hospitals with no unit:", m.unmatched.join("; "));
-            v = { at: parsed.at, byUnit: Object.fromEntries(Object.entries(m.byUnit).map(([id, l]) => [id, l.map((i) => tems.display(i))])) };
+            v = { state: "ok", at: parsed.at, byUnit: Object.fromEntries(Object.entries(m.byUnit).map(([id, l]) => [id, l.map((i) => tems.display(i))])) };
         }
         live = { at: Date.now(), v };
     } catch (e) {
-        live = { at: Date.now() - 3 * 60e3, v: null }; // no answer: try again in a minute
+        live = { at: Date.now() - 3 * 60e3, v: { state: "down" } }; // no answer: try again in a minute
     }
     return live.v;
 });
 
 // ---- The official schedules: open, closed or only for INEM referrals, now and in the next days ----
-// (read again every 4 minutes at most; never kept on disk: an old schedule could send someone to a closed door)
-let esc = { at: 0, raw: null };
+// Read every 4 minutes at most; never kept on disk. An older copy is kept for a while only to be
+// shown as "to confirm" (lib/escalas.js decides, from when it was read and refreshed), never as now.
+let esc = { tried: 0, okAt: 0, raw: null };
 handle("ua-escalas", async () => {
-    if (Date.now() - esc.at > 4 * 60e3) {
-        try { esc = { at: Date.now(), raw: escalas.parse(await getJson(ESCALAS, 20000)) }; }
-        catch (e) { esc = { at: Date.now() - 3 * 60e3, raw: esc.raw && Date.now() - esc.at < 3600e3 ? esc.raw : null }; }
+    if (Date.now() - esc.tried > 4 * 60e3) {
+        esc.tried = Date.now();
+        try {
+            const raw = escalas.parse(await getJson(ESCALAS, 20000));
+            if (!raw) throw new Error("no schedules");
+            esc = { tried: Date.now(), okAt: Date.now(), raw };
+        } catch (e) {
+            esc.tried = Date.now() - 3 * 60e3; // try again in a minute
+            if (Date.now() - esc.okAt > 6 * 3600e3) esc.raw = null;
+        }
     }
-    if (!esc.raw) return null;
     const { list } = await unitList();
-    const v = escalas.forUnits(esc.raw, list);
+    const v = escalas.forUnits(esc.raw, list, Date.now(), esc.okAt || Date.now());
     if (v.unmatched.length) console.log("[escalas] with no unit:", v.unmatched.join("; "));
     return v;
 });

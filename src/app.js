@@ -39,7 +39,7 @@
 
     // ---- The live waiting times of a unit's hospitals (SPMS), when there are any ----
     function liveBlock(u) {
-        const hs = live && live.byUnit && live.byUnit[u.id];
+        const hs = live && live.state === "ok" && live.byUnit && live.byUnit[u.id];
         if (!hs || !hs.length) return null;
         return h("div.live", null,
             h("p.live-title", null, "Espera média agora, por cor da triagem"),
@@ -47,6 +47,8 @@
                 h("b.hosp-name", null, x.name),
                 ...x.services.map((sv) => h(`div.lsvc${sv.old ? ".old" : ""}`, null,
                     h("div.lsvc-head", null, h("span", null, sv.emergency), h("span.muted", null, sv.old ? `dados antigos${sv.time ? `, das ${sv.time}` : ""}` : sv.time ? `às ${sv.time}` : "")),
+                    // old figures are not shown as if they were now: only that there are none recent
+                    sv.old ? h("p.muted.small", null, "Sem dados recentes deste serviço: confirme na página oficial ou ligue SNS 24.") :
                     h("div.tri", null, ...sv.colours.map((c) => h(`span.tc.${c.key}`, {
                         title: `${c.name}: espera média ${c.wait}${c.people != null ? `; ${c.people} ${c.people === 1 ? "pessoa" : "pessoas"} à espera` : ""}` },
                         h("b", null, c.wait.replace("≈ ", "")), c.people != null ? h("small", null, `${c.people} à espera`) : null))))))));
@@ -71,7 +73,9 @@
                 sv.today.length === 1 ? h("small.ehours", null, `Hoje: ${sv.today[0].hours}`)
                     : h("span.eday", null, ...sv.today.map((x) => h(`small.ehours.st-${x.key}${x.now ? ".now" : ""}`, null, `${x.hours}: ${x.label}`))),
                 ...sv.notes.map((n) => h("small.ehours", null, `${n.note}: ${n.hours.join(", ")}`))));
-        return h("div.esc", null,
+        const current = esc.fresh && esc.fresh.current;
+        return h(`div.esc${current ? "" : ".esc-old"}`, null,
+            current ? null : h("p.kwhen.bad", null, `Última escala conhecida (${esc.fresh.updated || "sem data"}): pode já não estar certa. Confirme com o SNS 24.`),
             ...shown.map((x) => h("div.ehosp", null, e.hospitals.length > 1 ? h("b.ehosp-name", null, x.name) : null, ...x.services.map(svc))),
             rest || all ? h("button.more", { type: "button", onclick: () => { if (all) opened.delete(u.id); else opened.add(u.id); paint(); } },
                 all ? "Mostrar menos" : `Mostrar ${rest === 1 ? "a outra urgência" : `as outras ${rest} urgências`} da unidade (${rest === 1 ? "aberta" : "abertas"})`) : null,
@@ -80,7 +84,7 @@
                 e.ahead.length > 5 ? h("p.muted.small", null, `e mais ${e.ahead.length - 5}`) : null) : null);
     }
     // ---- The three kinds of emergency service, each on one line, in plain words ----
-    const ICON = { open: "✓", call: "☎", ref: "!", closed: "✕", off: "✕", none: "–", has: "✓" };
+    const ICON = { open: "✓", call: "☎", ref: "!", closed: "✕", off: "✕", none: "–", has: "✓", unknown: "?" };
     function rows(u) {
         const e = esc && esc.byUnit && esc.byUnit[u.id];
         const out = [];
@@ -105,12 +109,17 @@
                 h("span.kname", null, s),
                 h("span.kstate", null, text, more ? h("small", null, more) : null)));
         }
-        return out.length ? h("div.krows", null, ...out) : null;
+        if (!out.length) return null;
+        // when this is from: on every card
+        const f = esc && esc.fresh;
+        const when = e && f ? (f.current ? h("p.kwhen", null, `Escala do SNS ${f.updated}`) : h("p.kwhen.bad", null, f.updated ? `Última escala do SNS: ${f.updated}. Pode já não estar certa.` : "Sem escala atual do SNS."))
+            : !esc ? null : h("p.kwhen.bad", null, "Sem escala do SNS para esta unidade: confirme com o SNS 24.");
+        return h("div.krows", null, ...out, when);
     }
     // the next days: closures and INEM-only, days together
     function soonBlock(u) {
         const e = esc && esc.byUnit && esc.byUnit[u.id];
-        if (!e || !e.soon || !e.soon.length) return null;
+        if (!e || !e.soon || !e.soon.length || !(esc.fresh && esc.fresh.current)) return null;
         const many = e.hospitals.length > 1;
         return h("div.soon", null, h("b", null, "Próximos dias"),
             ...e.soon.slice(0, 3).map((g) => h("p", null, `${g.type}${many ? ` (${g.hospital})` : ""}: ${lower(g.label)}, ${g.when}`)),
@@ -142,10 +151,10 @@
             rows(u),
             soonBlock(u),
             e ? h("button.toggle", { type: "button", "aria-expanded": String(showing), onclick: () => { if (showing) details.delete(u.id); else details.add(u.id); paint(); } },
-                showing ? "Esconder horários ▴" : "Ver horários de hoje ▾") : null,
+                showing ? "Esconder horários ▴" : esc.fresh && esc.fresh.current ? "Ver horários de hoje ▾" : "Ver a última escala conhecida ▾") : null,
             showing ? escBlock(u) : null,
             h("div.busy", { title: `Em ${data.monthLabel}: ${fmt(u.visits.total)} atendimentos${u.estimated ? " (média dos meses do ano)" : ""}` },
-                h("div.busy-line", null, h("span", null, "Movimento: "), h("b", null, `≈ ${fmt(u.perDay)} por dia`),
+                h("div.busy-line", null, h("span", null, `Movimento em ${data.monthLabel.replace(/ de \d{4}$/, "")}: `), h("b", null, `≈ ${fmt(u.perDay)} por dia`),
                     u.busy ? h(`span.pill.${u.busy === "Muito procurada" ? "hi" : u.busy === "Procurada" ? "mid" : "lo"}`, null, u.busy) : null),
                 h("div.bar", null, h("i", { style: `width:${share}%` }))),
             liveBlock(u),
@@ -178,18 +187,13 @@
         root.append(h("div.controls", null, search, chips, tools));
 
         // what the schedules say right now, across the country
-        if (esc && (esc.summary.closed || esc.summary.ref)) {
+        root.append(infoBox());
+        if (esc && esc.fresh && esc.fresh.current && (esc.summary.closed || esc.summary.ref)) {
             const parts = [esc.summary.closed && `${esc.summary.closed} ${esc.summary.closed === 1 ? "urgência fechada" : "urgências fechadas"}`,
                 esc.summary.ref && `${esc.summary.ref} só para doentes enviados pelo INEM`].filter(Boolean);
-            root.append(h("aside.alert", { role: "status" }, h("b", null, `Agora: ${parts.join(" e ")}.`),
+            root.append(h("aside.alert", { role: "status" }, h("b", null, `Agora (escala do SNS ${esc.fresh.updated}): ${parts.join(" e ")}.`),
                 h("span", null, " Veja em cada unidade. Antes de sair, ligue SNS 24 (808 24 24 24); numa emergência, 112.")));
         }
-
-        // live data: not yet (until SPMS gives access)
-        if (!live && !prefs.liveNoteSeen) root.append(h("aside.note", null,
-            h("div", null, h("b", null, "Tempos de espera em direto: em breve, dentro da aplicação."),
-                h("p", null, "Até lá, o botão “Tempos de espera” abre a página oficial do SNS e copia o nome da unidade: é só colá-lo na pesquisa dessa página.")),
-            h("button.btn", { type: "button", onclick: () => { setPref("liveNoteSeen", true); paint(); } }, "Percebi")));
 
         if (!list.length) { root.append(h("p.muted.empty", null, onlyFav && !f.size ? "Ainda não tem favoritos: toque na estrela de uma unidade." : "Nenhuma unidade corresponde à pesquisa.")); return; }
 
@@ -199,6 +203,29 @@
         if (sort === "name") for (const r of data.regions) { const rl = list.filter((u) => u.region === r); if (rl.length) groups.push([r, rl]); }
         else groups.push([sort === "busy" ? "Mais procuradas primeiro" : "Menos procuradas primeiro", list]);
         for (const [title, l] of groups) root.append(h("section.group", null, h("h2", null, title, h("span.count", null, String(l.length))), h("div.grid", null, ...l.map((u) => card(u, max)))));
+        // services the schedules list that the app can't place in a unit (a new or renamed hospital): shown, not dropped
+        if (esc && esc.others && esc.others.length && !onlyFav && !q) root.append(h("section.group", null,
+            h("h2", null, "Outras urgências nas escalas do SNS", h("span.count", null, String(esc.others.length))),
+            h("p.muted", null, "Aparecem nas escalas oficiais, mas a aplicação ainda não as associa a uma unidade."),
+            h("div.others", null, ...esc.others.map((o) => h(`div.krow.k-${o.key}`, null, h("span.kicon", { "aria-hidden": "true" }, ICON[o.key] || "•"),
+                h("span.kname", null, o.type), h("span.kstate", null, o.label, h("small", null, `${o.institution}${o.uls && !/integrad/i.test(o.uls) ? ` (${o.uls})` : ""} · hoje: ${o.hours}`)))))));
+    }
+
+    // ---- What the information is, how fresh, and what it is not: always on screen ----
+    function infoBox() {
+        const lines = [];
+        const f = esc && esc.fresh;
+        if (f && f.current) lines.push(h("p.ok", null, h("b", null, "Escalas do SNS: "), `atualizadas ${f.updated}${f.ago ? ` (${f.ago})` : ""}. Podem mudar a qualquer momento.`));
+        else lines.push(h("p.bad", null, h("b", null, "Escalas do SNS por confirmar: "),
+            f && f.reasons.length ? `${f.reasons[0]}${f.updated && !/desde/.test(f.reasons[0]) ? ` (última atualização ${f.updated})` : ""}. ` : "",
+            "Não confie no estado das urgências nesta aplicação: ligue SNS 24 antes de sair."));
+        const ls = live && live.state;
+        lines.push(ls === "ok" ? h("p", null, h("b", null, "Tempos de espera: "), `dados da SPMS${live.at ? ` recebidos às ${new Date(live.at).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Lisbon" })}` : ""}; cada serviço mostra a hora dos seus.`)
+            : ls === "down" ? h("p", null, h("b", null, "Tempos de espera em direto: "), "indisponíveis de momento. O botão “Tempos de espera” abre a página oficial do SNS.")
+            : h("p", null, h("b", null, "Tempos de espera em direto: "), "ainda não disponíveis nesta aplicação. Aguardamos autorização dos Serviços Partilhados do Ministério da Saúde (SPMS) para usar os dados oficiais. Até lá, o botão “Tempos de espera” abre a página oficial do SNS."));
+        if (data) lines.push(h("p", null, h("b", null, "Movimento: "), `média de atendimentos por dia em ${data.monthLabel}, o mês mais recente publicado pelo SNS${data.offline ? " (sem internet: cópia guardada)" : ""}. Não é a espera de agora.`));
+        lines.push(h("p.warn", null, "Esta aplicação só informa: não substitui o SNS 24 (808 24 24 24) nem o 112, e não diz se deve ir às urgências."));
+        return h("aside.info", { "aria-label": "Sobre esta informação" }, ...lines);
     }
 
     function foot(version) {
@@ -207,10 +234,9 @@
         const from = data ? (data.from === "online" ? "atualizado agora" : data.from === "saved" ? (data.offline ? "sem internet: cópia guardada" : "cópia de hoje") : "sem internet: cópia que vem com a aplicação") : "";
         el.append(...[
             h("p", null, "Fonte: Portal da Transparência do SNS, “Atendimentos por Tipo de Urgência Hospitalar”", data ? ` (dados de ${data.monthLabel}; ${from})` : "", ". Os atendimentos por dia são a média do mês e servem para comparar unidades: não são o tempo de espera de agora."),
-            esc ? h("p", null, "Urgências abertas, fechadas ou referenciadas: Escalas de Urgências do SNS (SPMS), atualizadas pelas unidades de saúde",
-                esc.updated ? ` (última atualização às ${new Date(esc.updated).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Lisbon" })}${esc.stale ? "; sem ligação às escalas há algum tempo" : ""})` : "", ".") : null,
-            live ? h("p", null, "Tempos de espera: Serviços Partilhados do Ministério da Saúde (SPMS), tempo médio de espera e pessoas à espera por cor da triagem de Manchester, atualizados pelos hospitais. A cor é dada na triagem, no hospital.") : null,
-            h("p", null, "Esta aplicação não substitui aconselhamento médico. Em caso de emergência, ligue 112.", version ? ` · Urgências Agora ${version}` : "")].filter(Boolean)); // (no "null" for the lines that don't apply)
+            h("p", null, "Urgências abertas, fechadas ou referenciadas: Escalas de Urgências do SNS (SPMS), atualizadas pelas unidades de saúde", esc && esc.fresh && esc.fresh.updated ? ` (última atualização ${esc.fresh.updated})` : "", "."),
+            live && live.state === "ok" ? h("p", null, "Tempos de espera: Serviços Partilhados do Ministério da Saúde (SPMS), tempo médio de espera e pessoas à espera por cor da triagem de Manchester, atualizados pelos hospitais. A cor é dada na triagem, no hospital.") : null,
+            h("p", null, "Esta aplicação só informa: não substitui o SNS 24 (808 24 24 24), o 112 nem aconselhamento médico. Numa emergência, ligue 112.", version ? ` · Urgências Agora ${version}` : "")].filter(Boolean)); // (no "null" for the lines that don't apply)
     }
 
     // ---- Updates: they install by themselves when the app closes (Mac: a link to the download) ----
@@ -243,6 +269,9 @@
         };
         refreshLive();
         setInterval(refreshLive, 5 * 60e3);
+        // back to the app (after sleep, or another window): read again at once, so nothing old stays as "now"
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLive(); });
+        window.addEventListener("focus", refreshLive);
         // once a day while it stays open
         setInterval(async () => { const d = await api.invoke("ua-data").catch(() => null); if (d) { data = d; paint(); foot(version); } }, 6 * 3600e3);
     })();
