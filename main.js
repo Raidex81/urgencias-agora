@@ -203,12 +203,18 @@ function createWindow() {
         win.webContents.on("render-process-gone", () => errors.push("the page crashed"));
         win.webContents.on("did-fail-load", (e, code, desc, url) => errors.push(`page did not load: ${code} ${desc} ${url}`));
         win.webContents.on("preload-error", (e, p, err) => errors.push(`preload failed: ${err && err.message}`));
-        win.webContents.once("did-finish-load", () => setTimeout(async () => {
-            const n = await win.webContents.executeJavaScript("document.querySelectorAll('.unit').length").catch(() => 0);
-            if (n < 10) errors.push(`only ${n} units on the page`);
+        // wait for the units (the open data can take a while to answer), up to 45 s
+        win.webContents.once("did-finish-load", async () => {
+            let n = 0;
+            for (let t = 0; t < 45 && n < 10 && !errors.length; t++) {
+                await new Promise((r) => setTimeout(r, 1000));
+                n = await win.webContents.executeJavaScript("document.querySelectorAll('.unit').length").catch(() => 0);
+            }
+            await new Promise((r) => setTimeout(r, 2000)); // and a moment for the schedules to paint
+            if (n < 10) errors.push(`only ${n} units on the page after 45 s`);
             console.log(errors.length ? `SMOKE FAILED\n${errors.join("\n")}` : `SMOKE OK: ${n} units, no error`);
             app.exit(errors.length ? 1 : 0);
-        }, 12000));
+        });
     }
 }
 
