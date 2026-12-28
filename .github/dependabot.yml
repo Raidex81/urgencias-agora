@@ -6,3 +6,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # every github/codeql-action step must be on the same version, so they move together
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action*"]
