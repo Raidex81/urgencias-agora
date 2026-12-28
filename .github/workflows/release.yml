@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   check:
@@ -30,6 +30,8 @@ jobs:
           UA_SMOKE: "1"
 
   prepare:
+    permissions:
+      contents: write
     # Creates the tag and ONE draft release first, so both builds upload into the same release.
     needs: check
     runs-on: ubuntu-latest
@@ -55,6 +57,8 @@ jobs:
           gh release create "$V" --title "Urgências Agora ${V#v}" --notes "Download below: Windows = Urgencias-Agora-Setup-${V#v}.exe · Mac = the .dmg (arm64 for Apple chips, x64 for Intel)." --verify-tag --draft
 
   build:
+    permissions:
+      contents: write
     needs: prepare
     strategy:
       fail-fast: false
@@ -74,6 +78,8 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
   publish:
+    permissions:
+      contents: write
     # Only now does the release become visible (and installed apps see it), with every file in place.
     needs: build
     runs-on: ubuntu-latest
